@@ -1,0 +1,3444 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Nomad's Quest: Capital Vanguard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel, Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Cinzel', 'serif']
+          },
+          colors: {
+            frost: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+              950: '#082f49'
+            },
+            glacier: {
+              dark: '#060b13',
+              card: '#0c1524',
+              cardHover: '#111f36',
+              border: 'rgba(56, 189, 248, 0.2)'
+            }
+          },
+          boxShadow: {
+            'ice-glow': '0 0 25px -5px rgba(56, 189, 248, 0.26)',
+            'ice-glow-lg': '0 0 40px -2px rgba(56, 189, 248, 0.4)',
+            'ruby-glow': '0 0 25px -5px rgba(244, 63, 94, 0.26)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060b13;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    body {
+      background-color: #060b13;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.13) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 42%),
+        radial-gradient(at 50% 100%, rgba(2, 132, 199, 0.07) 0px, transparent 52%);
+      background-attachment: fixed;
+    }
+
+    .frost-glass {
+      background: rgba(12, 21, 36, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-frost-500 selection:text-white">
+
+  <!-- ================= TOP STICKY HUD HEADER ================= -->
+  <header class="sticky top-0 z-40 frost-glass border-b border-frost-500/20 px-4 lg:px-8 py-3 transition-all">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Brand & Title -->
+      <div class="flex items-center space-x-3">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-frost-400 to-frost-700 p-0.5 shadow-ice-glow flex items-center justify-center shrink-0">
+          <div class="w-full h-full bg-glacier-dark rounded-[10px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-frost-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg lg:text-xl font-display font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-frost-100 via-frost-300 to-sky-400">
+            THE NOMAD'S QUEST
+          </h1>
+          <p class="text-[11px] sm:text-xs text-frost-300/70 font-medium tracking-wide">Capital Vanguard &middot; Staggered Weekly Extraction</p>
+        </div>
+      </div>
+
+      <!-- Live Player XP / Level Status, Cloud Sync & Controls -->
+      <div class="flex flex-wrap items-center gap-2 lg:gap-3 ml-auto">
+        <!-- Rank & XP Progress HUD -->
+        <div class="flex items-center space-x-3 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-frost-500/20">
+          <div class="text-right">
+            <div class="flex items-center justify-end space-x-2">
+              <span id="player-title" class="text-xs font-semibold uppercase tracking-wider text-frost-300">Indebted Nomad</span>
+              <span id="player-level" class="text-[11px] font-mono font-bold px-1.5 py-0.5 bg-frost-500/20 text-frost-200 rounded-md border border-frost-400/30 tabular-nums">LVL 1</span>
+            </div>
+            <div class="w-24 sm:w-32 bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
+              <div id="player-xp-bar" class="bg-gradient-to-r from-frost-500 to-sky-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <span id="player-xp-text" class="text-xs font-mono text-slate-300 tabular-nums">0 XP</span>
+        </div>
+
+        <!-- Cloud Sync Status Pill -->
+        <div class="flex items-center bg-slate-900/90 rounded-xl border border-frost-500/20 p-1 gap-1">
+          <button type="button" id="cloud-setup-btn" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg hover:bg-slate-800 transition text-xs" title="Configure Online Cloud Sync">
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="cloud-status-text" class="font-medium text-slate-200">Local Only</span>
+          </button>
+          <button type="button" id="cloud-sync-now-btn" class="px-2 py-1 rounded-lg bg-frost-500/20 hover:bg-frost-500/35 text-[11px] font-mono text-frost-200 transition hidden" title="Sync to Cloud Now">
+            Sync
+          </button>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="flex items-center space-x-1.5">
+          <button type="button" id="export-data-btn" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-frost-500/20 text-slate-300 hover:text-frost-200 transition" title="Export Backup JSON" aria-label="Export Backup JSON">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+          </button>
+          <button type="button" id="import-data-btn" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-frost-500/20 text-slate-300 hover:text-frost-200 transition" title="Import Backup JSON" aria-label="Import Backup JSON">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+          </button>
+          <input type="file" id="import-file-input" accept="application/json,.json" class="hidden">
+
+          <button type="button" id="sound-toggle-btn" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-frost-500/20 text-frost-300 hover:text-white transition" title="Toggle 8-bit Audio" aria-label="Toggle 8-bit Audio">
+            <svg id="sound-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+            </svg>
+            <svg id="sound-icon-off" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+          </button>
+
+          <button type="button" id="reset-defaults-btn" class="p-2 rounded-xl bg-slate-800/80 hover:bg-rose-950/60 border border-frost-500/20 text-slate-400 hover:text-rose-300 transition" title="Reset Simulation Data" aria-label="Reset Simulation Data">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN COMMAND WORKSPACE ================= -->
+  <main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- 4-CARD TOP SUMMARY STRIP -->
+    <section aria-label="Capital Radar Metrics" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <!-- 1. SECU Liquid Cash Card -->
+      <div class="frost-glass rounded-2xl p-5 border border-frost-500/25 shadow-ice-glow relative overflow-hidden group flex flex-col justify-between">
+        <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-frost-500/10 rounded-full blur-xl group-hover:bg-frost-500/20 transition pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between text-frost-300 text-xs font-semibold tracking-wider uppercase mb-1">
+            <span>SECU Liquid Cash</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Live Reserve Active"></span>
+          </div>
+          <div class="text-2xl lg:text-3xl font-bold font-mono tabular-nums text-white tracking-tight" id="hud-liquid-cash">$1,659.98</div>
+
+          <!-- Proportional Stacked Account Distribution Bar -->
+          <div class="mt-2.5 space-y-2">
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex" title="Account Proportion: Distributions / Savings / Money Market">
+              <div id="bar-dist" class="bg-frost-400 h-full transition-all duration-300" style="width: 68.8%"></div>
+              <div id="bar-sav" class="bg-amber-400 h-full transition-all duration-300" style="width: 22.5%"></div>
+              <div id="bar-mm" class="bg-emerald-400 h-full transition-all duration-300" style="width: 8.7%"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-950/55 rounded-lg p-2 border border-slate-800/80">
+              <div>
+                <div class="text-slate-400 uppercase text-[9px] flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-frost-400"></span><span>Distrib.</span>
+                </div>
+                <div class="font-mono tabular-nums text-slate-200 font-semibold mt-0.5" id="hud-dist">$1,143.15</div>
+              </div>
+              <div>
+                <div class="text-slate-400 uppercase text-[9px] flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Savings</span>
+                </div>
+                <div class="font-mono tabular-nums text-slate-200 font-semibold mt-0.5" id="hud-sav">$373.20</div>
+              </div>
+              <div>
+                <div class="text-slate-400 uppercase text-[9px] flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Money Mkt</span>
+                </div>
+                <div class="font-mono tabular-nums text-slate-200 font-semibold mt-0.5" id="hud-mm">$143.63</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2 relative z-10">
+          <button type="button" id="edit-balances-btn" class="text-xs bg-frost-500/20 hover:bg-frost-500/35 text-frost-200 border border-frost-400/40 px-2.5 py-1 rounded-lg transition font-semibold shadow-sm">
+            Edit Balances
+          </button>
+          <button type="button" id="hud-rent-toggle-btn" class="text-[11px] font-mono px-2 py-1 rounded-lg border transition text-amber-300 bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20" title="Click to toggle Dec 1 Rent payment">
+            Dec 1 Rent Due (-$695)
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. SECU Credit Usury Card -->
+      <div class="frost-glass rounded-2xl p-5 border border-rose-500/25 shadow-ruby-glow relative overflow-hidden group flex flex-col justify-between">
+        <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-rose-500/10 rounded-full blur-xl group-hover:bg-rose-500/20 transition pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between text-rose-300 text-xs font-semibold tracking-wider uppercase mb-1">
+            <span>SECU Credit Usury</span>
+            <span class="px-1.5 py-0.5 text-[10px] bg-rose-500/20 text-rose-300 rounded border border-rose-500/30 font-mono">13.75% APR</span>
+          </div>
+          <div class="text-2xl lg:text-3xl font-bold font-mono tabular-nums text-rose-100 tracking-tight" id="hud-cc-debt">$2,849.10</div>
+          <div class="mt-2.5 flex items-center justify-between gap-2">
+            <span id="hud-pending-badge" class="inline-block px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono tabular-nums text-[11px]">+$460.00 pending</span>
+            <span id="hud-debt-apr-cost" class="text-[11px] font-mono text-slate-400 tabular-nums">~$32.65/mo int.</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-800/80 relative z-10">
+          <p class="text-xs font-mono text-rose-300/90" id="hud-debt-target">Slay ETA: Dec 25, 2026</p>
+          <button type="button" id="quick-slay-btn" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 px-2.5 py-1 rounded-lg transition font-semibold">
+            Paydown Slay
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Staggered Weekly Velocity Card -->
+      <div class="frost-glass rounded-2xl p-5 border border-frost-500/25 relative overflow-hidden group flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-frost-300 text-xs font-semibold tracking-wider uppercase mb-1">
+            <span>Staggered Weekly Velocity</span>
+            <span class="text-[11px] text-frost-400 font-mono" id="hud-inflow-mode">Every Friday</span>
+          </div>
+          <div class="flex items-baseline space-x-1.5">
+            <span class="text-2xl lg:text-3xl font-bold font-mono tabular-nums text-frost-100 tracking-tight" id="hud-inflow">$2,710.47</span>
+            <span class="text-xs font-mono text-slate-400">/ 2 wks</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5 font-mono tabular-nums" id="hud-inflow-monthly">$5,872.69/mo equiv. (26/yr)</p>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 space-y-1">
+          <p class="text-xs text-slate-300 flex justify-between font-mono tabular-nums">
+            <span>J1 SIFA: <strong class="text-cyan-300" id="hud-sifa-rate">$1,110.47</strong></span>
+            <span>J2 E2: <strong class="text-indigo-300">$1,600.00</strong></span>
+          </p>
+          <p id="hud-sifa-alert" class="text-[11px] text-amber-300 font-medium hidden"></p>
+        </div>
+      </div>
+
+      <!-- 4. Monthly Net Velocity Card -->
+      <div class="frost-glass rounded-2xl p-5 border border-frost-500/25 relative overflow-hidden group flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-frost-300 text-xs font-semibold tracking-wider uppercase mb-1">
+            <span>Monthly Net Velocity</span>
+            <span class="text-xs text-emerald-400 font-mono" id="hud-surplus-badge">Surplus</span>
+          </div>
+          <div class="text-2xl lg:text-3xl font-bold font-mono tabular-nums text-emerald-300 tracking-tight" id="hud-surplus">+$3,929.84</div>
+          <p class="text-[11px] text-slate-400 mt-1.5 font-mono tabular-nums" id="hud-savings-rate">66.9% savings velocity</p>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span>Living Burn: <span class="text-slate-200 font-mono tabular-nums" id="hud-living-burn">$1,942.85/mo</span></span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 4-TAB WORKSPACE NAVIGATION ================= -->
+    <nav aria-label="Command Center Tabs" class="frost-glass rounded-2xl p-1.5 border border-frost-500/20 flex flex-wrap sm:inline-flex gap-1.5">
+      <button type="button" class="workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2" data-tab="overview">
+        <span>Overview &amp; Forecast</span>
+      </button>
+      <button type="button" class="workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2" data-tab="ledger">
+        <span>Paycheck Ledger</span>
+        <span id="tab-badge-ledger" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-frost-300">0/32</span>
+      </button>
+      <button type="button" class="workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2" data-tab="quests">
+        <span>Quest Log</span>
+        <span id="tab-badge-quests" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">0/7</span>
+      </button>
+      <button type="button" class="workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2" data-tab="playbook">
+        <span>Air-Gap Playbook</span>
+        <span id="tab-badge-playbook" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">0/3</span>
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: OVERVIEW & FORECAST ================= -->
+    <section id="tab-panel-overview" class="space-y-6">
+
+      <!-- 5-Stage Wealth Milestone Roadmap Stepper -->
+      <div class="frost-glass rounded-3xl p-5 sm:p-6 border border-frost-500/25 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-display font-bold text-white tracking-wide">5-Stage Wealth Milestone Roadmap</h2>
+            <p class="text-xs text-slate-400">Live staggered weekly milestones from USURY annihilation to rural NC homestead sovereignty.</p>
+          </div>
+          <span id="autopilot-status-text" class="text-xs font-mono text-frost-300 bg-slate-900/90 px-3 py-1 rounded-xl border border-frost-500/20">Auto-Pilot Active</span>
+        </div>
+
+        <div id="milestone-roadmap-stepper" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Paycheck Horizon Simulator & Retina Chart -->
+      <div class="frost-glass rounded-3xl p-5 sm:p-6 lg:p-7 border border-frost-500/25 shadow-ice-glow space-y-5">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-frost-400"></span>
+              <h2 class="text-lg sm:text-xl font-display font-bold text-white tracking-wide">Staggered Paycheck Horizon Simulator</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Weekly alternating deposits (J1 SIFA &amp; J2 E2 Optics) from Nov 29, 2026 through Jul 16, 2027.</p>
+          </div>
+
+          <!-- Interactive Simulation Controls -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="claim-next-payday-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+              <span id="claim-next-payday-label">+ Claim Next Payday</span>
+            </button>
+
+            <label for="autopilot-toggle" class="flex items-center space-x-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-frost-500/20 cursor-pointer select-none hover:border-frost-400/40 transition">
+              <span class="text-xs text-slate-300 font-medium">Auto-Pilot Sync</span>
+              <input type="checkbox" id="autopilot-toggle" checked class="w-4 h-4 accent-frost-400 rounded cursor-pointer">
+            </label>
+
+            <div class="flex items-center space-x-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-frost-500/20">
+              <label for="sifa-toggle" class="text-xs text-slate-300 font-medium">SIFA:</label>
+              <select id="sifa-toggle" class="bg-slate-800 text-xs text-frost-200 border border-slate-700 rounded-lg px-2 py-1 focus:outline-none focus:border-frost-400">
+                <option value="safe" selected>Stable (Through 2027)</option>
+                <option value="june">Insolvent Jun 2027</option>
+                <option value="jan">Lost Jan 2027</option>
+              </select>
+            </div>
+
+            <div class="flex items-center space-x-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-frost-500/20">
+              <label for="expense-modifier" class="text-xs text-slate-300 font-medium">Burn Adj:</label>
+              <input type="range" id="expense-modifier" min="-300" max="500" step="25" value="0" class="w-24 accent-frost-400 cursor-pointer">
+              <span id="expense-modifier-val" class="text-xs font-mono tabular-nums text-frost-300 w-12 text-right">$0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Legend -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-400 px-1">
+          <span class="flex items-center space-x-1.5"><span class="w-3 h-0.5 bg-frost-400 inline-block"></span><span>Liquid Reserve</span></span>
+          <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span><span>Deposited / Paid</span></span>
+          <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span>J1 &middot; SIFA ($1,110.47)</span></span>
+          <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block"></span><span>J2 &middot; E2 Optics ($1,600)</span></span>
+          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span><span>3-Mo Ward ($4,122)</span></span>
+          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span><span>6-Mo Citadel ($8,244)</span></span>
+          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span><span>Homestead ($25,000)</span></span>
+        </div>
+
+        <!-- Retina Canvas Projection Chart -->
+        <div id="horizon-chart-wrap" class="w-full h-64 lg:h-80 bg-slate-950/80 rounded-2xl border border-slate-800/80 relative overflow-hidden p-2 select-none">
+          <canvas id="horizon-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+          <div id="chart-tooltip" class="absolute pointer-events-none hidden bg-slate-900/95 border border-frost-400/50 rounded-xl px-3 py-2 text-xs shadow-2xl backdrop-blur-md z-10 min-w-[175px]"></div>
+        </div>
+      </div>
+
+      <!-- Next 3 Upcoming Cash Events Quick-Action Cards -->
+      <div class="frost-glass rounded-3xl p-5 sm:p-6 border border-frost-500/25 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-display font-bold text-white tracking-wide">Next 3 Upcoming Cash Events</h3>
+            <p class="text-xs text-slate-400">Immediate weekly actions on your staggered payroll horizon.</p>
+          </div>
+          <button type="button" id="switch-to-ledger-btn" class="text-xs font-semibold text-frost-300 hover:text-frost-200 flex items-center space-x-1 transition">
+            <span>View Full 34-Event Ledger</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <div id="upcoming-preview-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 2: PAYCHECK LEDGER ================= -->
+    <section id="tab-panel-ledger" class="hidden space-y-4">
+      <div class="frost-glass rounded-3xl p-5 sm:p-6 border border-frost-500/25 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-display font-bold text-white tracking-wide">Staggered Weekly Paycheck Ledger</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Nov 29, 2026 &ndash; Jul 16, 2027 &middot; All 32 alternating SIFA &amp; E2 paydays plus Dec 1 Rent.</p>
+          </div>
+
+          <!-- Source Filter Pills -->
+          <div class="inline-flex flex-wrap rounded-xl bg-slate-900/90 border border-slate-800 p-1 gap-1" role="tablist" aria-label="Filter Paycheck Ledger">
+            <button type="button" class="ledger-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition" data-filter="all">All Events</button>
+            <button type="button" class="ledger-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition" data-filter="sifa">J1 &middot; SIFA (16)</button>
+            <button type="button" class="ledger-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition" data-filter="e2">J2 &middot; E2 Optics (16)</button>
+            <button type="button" class="ledger-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition" data-filter="unclaimed">Unclaimed</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/50 max-h-[34rem] overflow-y-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900/95 text-slate-400 uppercase font-mono tracking-wider border-b border-slate-800 sticky top-0 z-10">
+              <tr>
+                <th class="py-3 px-4">Pay Date</th>
+                <th class="py-3 px-3">Source Stream</th>
+                <th class="py-3 px-3">Gross Inflow</th>
+                <th class="py-3 px-3">Weekly Burn</th>
+                <th class="py-3 px-3">Debt Slay</th>
+                <th class="py-3 px-4 font-bold text-frost-300">Net Reserve</th>
+                <th class="py-3 px-4">Milestone Trigger</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="paycheck-ledger-rows" class="divide-y divide-slate-800/60 font-mono tabular-nums">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: QUEST LOG ================= -->
+    <section id="tab-panel-quests" class="hidden space-y-5">
+      <div class="frost-glass rounded-3xl p-5 sm:p-6 border border-frost-500/25 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-frost-400 shadow-ice-glow"></span>
+            <h2 class="text-lg sm:text-xl font-display font-bold text-white tracking-wide">Vanguard Quest Log</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Complete objectives to earn XP, advance rank, and establish absolute financial sovereignty.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <!-- Quest Filter Pills -->
+          <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-800 p-1" role="tablist" aria-label="Filter Quests">
+            <button type="button" class="quest-filter-btn px-3 py-1 rounded-lg font-medium transition" data-filter="all">All</button>
+            <button type="button" class="quest-filter-btn px-3 py-1 rounded-lg font-medium transition" data-filter="active">Active</button>
+            <button type="button" class="quest-filter-btn px-3 py-1 rounded-lg font-medium transition" data-filter="completed">Done</button>
+          </div>
+
+          <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-frost-500/20 text-frost-300 font-semibold tabular-nums" id="quests-completed-badge">
+            0 / 7 Completed
+          </span>
+
+          <button type="button" id="add-quest-custom-btn" class="px-3.5 py-1.5 rounded-xl bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold transition flex items-center space-x-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Custom Goal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quest Cards Grid -->
+      <div id="quest-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: AIR-GAP PLAYBOOK ================= -->
+    <section id="tab-panel-playbook" class="hidden space-y-4">
+      <div class="frost-glass rounded-3xl p-6 border border-frost-500/25 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div class="flex items-center space-x-3">
+            <div class="p-2.5 bg-frost-500/10 text-frost-300 rounded-xl border border-frost-500/30">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base tracking-wide text-white uppercase">The Operational Air-Gap Protocols</h2>
+              <p class="text-xs text-slate-400">Rules of Engagement &amp; Readiness Checklist: Safeguarding the Dual W-2 Extraction Sprint</p>
+            </div>
+          </div>
+          <span id="playbook-compliance-badge" class="text-xs px-3 py-1 bg-slate-900 text-emerald-300 rounded-full border border-emerald-500/30 font-mono">0 / 3 Verified</span>
+        </div>
+
+        <div id="playbook-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="mt-8 border-t border-slate-800/80 bg-slate-950/80 px-4 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>The Nomad's Quest: Capital Vanguard &mdash; Designed for Autonomy &amp; Remote Sovereignty</p>
+      <p class="font-mono text-slate-400">Raleigh HQ (27601) &rarr; Rural NC Homestead Horizon</p>
+    </div>
+  </footer>
+
+  <!-- ================= ACCESSIBLE IN-APP MODAL ================= -->
+  <div id="app-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div id="modal-panel" class="bg-glacier-card border border-frost-500/40 rounded-2xl max-w-lg w-full p-6 shadow-ice-glow space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="modal-title" class="text-base font-display font-bold text-white tracking-wide">Modal Prompt</h3>
+        <button type="button" id="modal-close-x" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-lg hover:bg-slate-800 transition" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="modal-form" class="space-y-4">
+        <div id="modal-body" class="text-sm text-slate-300 leading-relaxed">
+          <!-- Injected content -->
+        </div>
+        <div id="modal-actions" class="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-800">
+          <!-- Buttons injected -->
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION CONTAINER ================= -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+  <!-- ================= JAVASCRIPT & FIREBASE CLOUD SYNC ENGINE ================= -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    (function () {
+      'use strict';
+
+      /* --- SAFE STORAGE WRAPPER (Handles private mode / sandboxed iframes) --- */
+      const memoryStorage = {};
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (_) {
+            return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+          }
+        },
+        set(key, value) {
+          try {
+            window.localStorage.setItem(key, value);
+          } catch (_) {
+            memoryStorage[key] = String(value);
+          }
+        },
+        remove(key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch (_) {
+            delete memoryStorage[key];
+          }
+        }
+      };
+
+      /* --- 8-BIT RETRO WEB AUDIO SYNTHESIZER --- */
+      class RetroSoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              try {
+                this.ctx = new AudioCtx();
+              } catch (_) {
+                this.ctx = null;
+              }
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        playCoin() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(987.77, now);
+          osc.frequency.setValueAtTime(1318.51, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        }
+        playVictory() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.13, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.35);
+          });
+        }
+        playLevelUp() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const fanfare = [392.00, 523.25, 659.25, 783.99, 1046.50, 1318.51];
+          fanfare.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.085);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.085 + 0.38);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.085);
+            osc.stop(now + idx * 0.085 + 0.42);
+          });
+        }
+      }
+
+      const sound = new RetroSoundEngine();
+
+      /* --- CONSTANTS & EXACT STAGGERED PAYROLL SCHEDULE --- */
+      const STORAGE_KEY = 'nomad_quest_data_v6';
+      const LEGACY_KEYS = ['nomad_quest_data_v5', 'nomad_quest_data_v4'];
+      const CUSTOM_FIREBASE_CFG_KEY = 'nomad_quest_firebase_cfg_v1';
+
+      const SIFA_BIWEEKLY = 1110.47;
+      const E2_BIWEEKLY = 1600.00;
+      const DEC1_RENT_AMOUNT = 695.00;
+      const CC_APR = 0.1375;
+
+      // Exact 32 staggered paydays: SIFA (J1) on odd Fridays starting Dec 11, 2026;
+      // E2 Optics (J2) on alternating Fridays/Thu Dec 31 starting Dec 18, 2026.
+      const PAYDAY_LIST = [
+        { id: 'sifa_2026_12_11', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2026-12-11', label: 'Dec 11, 2026', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2026_12_18',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2026-12-18', label: 'Dec 18, 2026', gross: E2_BIWEEKLY },
+        { id: 'sifa_2026_12_25', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2026-12-25', label: 'Dec 25, 2026', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2026_12_31',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2026-12-31', label: 'Dec 31, 2026', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_01_08', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-01-08', label: 'Jan 8, 2027',  gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_01_15',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-01-15', label: 'Jan 15, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_01_22', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-01-22', label: 'Jan 22, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_01_29',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-01-29', label: 'Jan 29, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_02_05', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-02-05', label: 'Feb 5, 2027',  gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_02_12',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-02-12', label: 'Feb 12, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_02_19', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-02-19', label: 'Feb 19, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_02_26',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-02-26', label: 'Feb 26, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_03_05', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-03-05', label: 'Mar 5, 2027',  gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_03_12',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-03-12', label: 'Mar 12, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_03_19', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-03-19', label: 'Mar 19, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_03_26',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-03-26', label: 'Mar 26, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_04_02', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-04-02', label: 'Apr 2, 2027',  gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_04_09',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-04-09', label: 'Apr 9, 2027',  gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_04_16', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-04-16', label: 'Apr 16, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_04_23',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-04-23', label: 'Apr 23, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_04_30', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-04-30', label: 'Apr 30, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_05_07',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-05-07', label: 'May 7, 2027',  gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_05_14', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-05-14', label: 'May 14, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_05_21',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-05-21', label: 'May 21, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_05_28', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-05-28', label: 'May 28, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_06_04',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-06-04', label: 'Jun 4, 2027',  gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_06_11', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-06-11', label: 'Jun 11, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_06_18',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-06-18', label: 'Jun 18, 2027', gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_06_25', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-06-25', label: 'Jun 25, 2027', gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_07_02',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-07-02', label: 'Jul 2, 2027',  gross: E2_BIWEEKLY },
+        { id: 'sifa_2027_07_09', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-07-09', label: 'Jul 9, 2027',  gross: SIFA_BIWEEKLY },
+        { id: 'e2_2027_07_16',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2027-07-16', label: 'Jul 16, 2027', gross: E2_BIWEEKLY }
+      ];
+
+      const RANKS = [
+        { lvl: 1, title: 'Indebted Nomad', minXp: 0, maxXp: 500 },
+        { lvl: 2, title: 'Cash Shielded', minXp: 500, maxXp: 1200 },
+        { lvl: 3, title: 'Debt Slayer', minXp: 1200, maxXp: 2500 },
+        { lvl: 4, title: 'Capital Vanguard', minXp: 2500, maxXp: 4500 },
+        { lvl: 5, title: 'Sovereign Nomad', minXp: 4500, maxXp: 99999 }
+      ];
+
+      const PLAYBOOK_PROTOCOLS = [
+        {
+          id: 'p1',
+          num: '01',
+          accent: 'cyan',
+          title: 'Physical & Hardware Air-Gap',
+          summary: 'E2 closed-door requirement strictly on E2 laptop. Never open SIFA, Discord, Steam, or personal mail on company assets. Keep separate screens and isolated networks.',
+          checks: [
+            'Dedicated physical workstation & KVM/monitor separation',
+            'Zero personal logins or SIFA accounts on E2 hardware',
+            'Independent mobile hotspot / VLAN network isolation'
+          ]
+        },
+        {
+          id: 'p2',
+          num: '02',
+          accent: 'amber',
+          title: 'Exploit Modular 90-Day Ramp',
+          summary: 'E2 provides 3 to 6 months of modular onboarding (Amazon purchasing and basic travel bookings). Master the assigned module calmly without soliciting premature scope creep.',
+          checks: [
+            'Deliver high reliability on assigned Amazon/travel module',
+            'Avoid volunteering for unscheduled cross-team meetings',
+            'Maintain steady, predictable asynchronous turnaround'
+          ]
+        },
+        {
+          id: 'p3',
+          num: '03',
+          accent: 'emerald',
+          title: 'Careerify Background Hunter',
+          summary: 'Deploy Resume 2 (Asynchronous Back-Office & Compliance) to target slow-moving healthcare and enterprise boards. Resign from E2 cleanly once a peer role lands.',
+          checks: [
+            'Resume 2 tuned for async back-office & compliance roles',
+            'Weekly pipeline review with Careerify search velocity',
+            'Clean transition plan ready upon peer offer execution'
+          ]
+        }
+      ];
+
+      const DEFAULT_DATA = {
+        accounts: {
+          distributions: 1143.15,
+          moneyMarket: 143.63,
+          savings: 373.20,
+          creditCard: 2849.10,
+          pendingCreditCard: 460.00
+        },
+        livingMonthly: 1792.85,
+        careerifyFee: 150.00,
+        soundEnabled: true,
+        autoPilotSync: true,
+        dec1RentPaid: false,
+        claimedPaydays: {},
+        skippedAutoPaydays: {},
+        expenseModifier: 0,
+        sifaScenario: 'safe',
+        questFilter: 'all',
+        ledgerFilter: 'all',
+        activeTab: 'overview',
+        playbookVerified: { p1: false, p2: false, p3: false },
+        updatedAt: 0,
+        quests: [
+          {
+            id: 'q1',
+            title: 'Slay the SECU Usurer',
+            type: 'main',
+            syncSource: 'creditCard',
+            category: 'Debt Annihilation',
+            target: 2849.10,
+            current: 0,
+            completed: false,
+            dueDate: 'Dec 25, 2026',
+            xp: 500,
+            description: 'Eradicate the $2,849.10 SECU credit card balance across Dec 11 SIFA ($1,110.47), Dec 18 E2 ($1,600.00), and Dec 25 SIFA ($1,110.47). Neutralize 13.75% APR forever.'
+          },
+          {
+            id: 'q2',
+            title: 'Birthday Tribute: Switch 2 & Zelda',
+            type: 'side',
+            category: 'Personal & Partner',
+            target: 606.00,
+            current: 0,
+            completed: false,
+            dueDate: 'Nov 18, 2026',
+            xp: 200,
+            description: "Acquire the Nintendo Switch 2 ($499.99 + 7.25% Wake tax) and Ocarina remake for girlfriend's birthday with zero financial stress."
+          },
+          {
+            id: 'q3',
+            title: 'Holiday Bounty: Christmas 2026',
+            type: 'side',
+            category: 'Family & Generosity',
+            target: 220.00,
+            current: 0,
+            completed: false,
+            dueDate: 'Nov 25, 2026',
+            xp: 150,
+            description: 'Disciplined gift budget: Mom and two brothers ($40 each = $120), Girlfriend ($100). Declared & bounded.'
+          },
+          {
+            id: 'q4',
+            title: 'The 3-Month Ward',
+            type: 'milestone',
+            syncSource: 'moneyMarket',
+            category: 'Survival Buffer',
+            target: 4122.00,
+            current: 143.63,
+            completed: false,
+            dueDate: 'Jan 2027',
+            xp: 750,
+            description: "Bank 3 full months of survival capital in the SECU Money Market. Render SIFA's sponsor turnover harmless."
+          },
+          {
+            id: 'q5',
+            title: 'The 6-Month Citadel',
+            type: 'milestone',
+            syncSource: 'moneyMarket',
+            category: 'Full Fortress',
+            target: 8244.00,
+            current: 143.63,
+            completed: false,
+            dueDate: 'Feb 2027',
+            xp: 1000,
+            description: 'Solidify a complete half-year survival reserve. Total psychological peace from sudden contract shocks.'
+          },
+          {
+            id: 'q6',
+            title: 'The Roman Reconnaissance',
+            type: 'adventure',
+            category: 'Nomad Expedition',
+            target: 6000.00,
+            current: 0,
+            completed: false,
+            dueDate: 'Apr 2027',
+            xp: 1200,
+            description: 'Revisit Rome, Swiss Alps & Paris shoulder-season. Sub-$3,000/person budget fully cash-funded.'
+          },
+          {
+            id: 'q7',
+            title: 'Homestead Sovereign Seed',
+            type: 'legendary',
+            category: 'Acreage Horizon',
+            target: 25000.00,
+            current: 0,
+            completed: false,
+            dueDate: 'Jun 2027',
+            xp: 3000,
+            description: 'Accumulate rural NC land down payment & closing funds (Johnston/Franklin/Outer Wake) while maintaining $695/mo rent leverage.'
+          }
+        ]
+      };
+
+      /* --- STATE MANAGEMENT & MIGRATION --- */
+      function round2(n) {
+        return Math.round((Number(n) || 0) * 100) / 100;
+      }
+
+      function cloneDefaultState() {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function normalizeState(rawObj) {
+        const base = cloneDefaultState();
+        if (!rawObj || typeof rawObj !== 'object' || !rawObj.accounts || !Array.isArray(rawObj.quests)) {
+          return base;
+        }
+
+        // Only carry over claimedPaydays that match our staggered v6 IDs
+        const validIds = new Set(PAYDAY_LIST.map((p) => p.id));
+        const filteredClaimed = {};
+        if (rawObj.claimedPaydays && typeof rawObj.claimedPaydays === 'object') {
+          Object.keys(rawObj.claimedPaydays).forEach((k) => {
+            if (validIds.has(k)) filteredClaimed[k] = rawObj.claimedPaydays[k];
+          });
+        }
+
+        return {
+          ...base,
+          ...rawObj,
+          accounts: {
+            distributions: Math.max(0, round2(rawObj.accounts.distributions)),
+            moneyMarket: Math.max(0, round2(rawObj.accounts.moneyMarket)),
+            savings: Math.max(0, round2(rawObj.accounts.savings)),
+            creditCard: Math.max(0, round2(rawObj.accounts.creditCard)),
+            pendingCreditCard: rawObj.accounts.pendingCreditCard === undefined
+              ? base.accounts.pendingCreditCard
+              : Math.max(0, round2(rawObj.accounts.pendingCreditCard))
+          },
+          dec1RentPaid: Boolean(rawObj.dec1RentPaid),
+          autoPilotSync: rawObj.autoPilotSync !== undefined ? Boolean(rawObj.autoPilotSync) : true,
+          soundEnabled: rawObj.soundEnabled !== undefined ? Boolean(rawObj.soundEnabled) : true,
+          claimedPaydays: filteredClaimed,
+          skippedAutoPaydays: rawObj.skippedAutoPaydays && typeof rawObj.skippedAutoPaydays === 'object' ? rawObj.skippedAutoPaydays : {},
+          expenseModifier: Number.isFinite(Number(rawObj.expenseModifier)) ? Number(rawObj.expenseModifier) : 0,
+          sifaScenario: ['safe', 'june', 'jan'].includes(rawObj.sifaScenario) ? rawObj.sifaScenario : 'safe',
+          questFilter: ['all', 'active', 'completed'].includes(rawObj.questFilter) ? rawObj.questFilter : 'all',
+          ledgerFilter: ['all', 'sifa', 'e2', 'unclaimed'].includes(rawObj.ledgerFilter) ? rawObj.ledgerFilter : 'all',
+          activeTab: ['overview', 'ledger', 'quests', 'playbook'].includes(rawObj.activeTab) ? rawObj.activeTab : 'overview',
+          playbookVerified: rawObj.playbookVerified && typeof rawObj.playbookVerified === 'object'
+            ? { p1: Boolean(rawObj.playbookVerified.p1), p2: Boolean(rawObj.playbookVerified.p2), p3: Boolean(rawObj.playbookVerified.p3) }
+            : { p1: false, p2: false, p3: false },
+          updatedAt: Number(rawObj.updatedAt) || 0,
+          quests: rawObj.quests.map((q) => {
+            const syncSource = q.syncSource || (q.id === 'q1' ? 'creditCard' : (q.id === 'q4' || q.id === 'q5') ? 'moneyMarket' : undefined);
+            const defaultQ = base.quests.find((dq) => dq.id === q.id);
+            return {
+              ...q,
+              syncSource,
+              dueDate: q.id === 'q1' && q.dueDate === 'Jan 2027' ? 'Dec 25, 2026' : q.dueDate,
+              description: q.id === 'q1' && defaultQ ? defaultQ.description : q.description,
+              target: Math.max(1, round2(q.target)),
+              current: Math.max(0, round2(q.current)),
+              xp: Math.max(0, parseInt(q.xp, 10) || 100),
+              completed: Boolean(q.completed)
+            };
+          })
+        };
+      }
+
+      function loadState() {
+        const rawV6 = safeStorage.get(STORAGE_KEY);
+        if (rawV6) {
+          try {
+            return normalizeState(JSON.parse(rawV6));
+          } catch (err) {
+            console.error('Failed to parse v6 state:', err);
+          }
+        }
+        for (const legacyKey of LEGACY_KEYS) {
+          const rawLegacy = safeStorage.get(legacyKey);
+          if (rawLegacy) {
+            try {
+              const migrated = normalizeState(JSON.parse(rawLegacy));
+              safeStorage.set(STORAGE_KEY, JSON.stringify(migrated));
+              return migrated;
+            } catch (err) {
+              console.error('Failed to migrate legacy state:', err);
+            }
+          }
+        }
+        return cloneDefaultState();
+      }
+
+      let state = loadState();
+
+      /* --- FIREBASE CLOUD PERSISTENCE + LOCALSTORAGE FALLBACK --- */
+      const cloud = {
+        app: null,
+        auth: null,
+        db: null,
+        user: null,
+        appId: typeof __app_id !== 'undefined' ? __app_id : 'capital-vanguard-default',
+        unsubscribeSnapshot: null,
+        syncTimer: null,
+        lastSyncedAt: null,
+        isApplyingRemote: false
+      };
+
+      function getEffectiveFirebaseConfig() {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          try {
+            const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+            if (parsed && parsed.apiKey && parsed.projectId) {
+              return parsed;
+            }
+          } catch (_) {}
+        }
+
+        const customRaw = safeStorage.get(CUSTOM_FIREBASE_CFG_KEY);
+        if (customRaw) {
+          try {
+            const parsed = JSON.parse(customRaw);
+            if (parsed && parsed.apiKey && parsed.projectId) {
+              return parsed;
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      function setCloudStatusUI(mode, labelOverride) {
+        const dot = document.getElementById('cloud-status-dot');
+        const text = document.getElementById('cloud-status-text');
+        const syncNowBtn = document.getElementById('cloud-sync-now-btn');
+        if (!dot || !text) return;
+
+        if (mode === 'synced') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          text.textContent = labelOverride || 'Cloud Synced';
+          if (syncNowBtn) syncNowBtn.classList.remove('hidden');
+        } else if (mode === 'syncing') {
+          dot.className = 'w-2 h-2 rounded-full bg-frost-400 animate-pulse';
+          text.textContent = labelOverride || 'Syncing...';
+          if (syncNowBtn) syncNowBtn.classList.remove('hidden');
+        } else if (mode === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+          text.textContent = labelOverride || 'Local Only';
+          if (syncNowBtn) syncNowBtn.classList.remove('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          text.textContent = labelOverride || 'Local Only';
+          if (syncNowBtn) syncNowBtn.classList.add('hidden');
+        }
+      }
+
+      function getCloudDocRef(uid) {
+        if (!cloud.db || !uid) return null;
+        return doc(cloud.db, 'artifacts', cloud.appId, 'users', uid, 'appState', 'v6');
+      }
+
+      async function pushStateToCloud(forceImmediate) {
+        if (!cloud.db || !cloud.user || cloud.isApplyingRemote) return;
+        const docRef = getCloudDocRef(cloud.user.uid);
+        if (!docRef) return;
+
+        const doWrite = async () => {
+          try {
+            setCloudStatusUI('syncing', 'Syncing...');
+            const payload = {
+              stateJson: JSON.stringify(state),
+              updatedAt: state.updatedAt || Date.now(),
+              email: cloud.user.email || null
+            };
+            await setDoc(docRef, payload, { merge: true });
+            cloud.lastSyncedAt = new Date();
+            setCloudStatusUI('synced', 'Cloud Synced');
+          } catch (err) {
+            console.error('Cloud write error:', err);
+            setCloudStatusUI('error', 'Local Only');
+          }
+        };
+
+        if (cloud.syncTimer) {
+          clearTimeout(cloud.syncTimer);
+          cloud.syncTimer = null;
+        }
+
+        if (forceImmediate) {
+          await doWrite();
+        } else {
+          cloud.syncTimer = setTimeout(doWrite, 450);
+        }
+      }
+
+      function attachCloudListener(user) {
+        if (cloud.unsubscribeSnapshot) {
+          cloud.unsubscribeSnapshot();
+          cloud.unsubscribeSnapshot = null;
+        }
+        if (!cloud.db || !user) return;
+
+        const docRef = getCloudDocRef(user.uid);
+        if (!docRef) return;
+
+        setCloudStatusUI('syncing', 'Connecting...');
+
+        cloud.unsubscribeSnapshot = onSnapshot(
+          docRef,
+          (snap) => {
+            if (!snap.exists()) {
+              pushStateToCloud(true);
+              return;
+            }
+            const data = snap.data();
+            if (!data || !data.stateJson) {
+              setCloudStatusUI('synced', 'Cloud Synced');
+              return;
+            }
+            const remoteUpdated = Number(data.updatedAt) || 0;
+            const localUpdated = Number(state.updatedAt) || 0;
+
+            if (remoteUpdated > localUpdated) {
+              try {
+                const parsedRemote = JSON.parse(data.stateJson);
+                cloud.isApplyingRemote = true;
+                state = normalizeState(parsedRemote);
+                state.updatedAt = remoteUpdated;
+                safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+                syncControlsWithState();
+                refreshAll();
+                cloud.isApplyingRemote = false;
+              } catch (err) {
+                cloud.isApplyingRemote = false;
+                console.error('Failed to apply remote snapshot:', err);
+              }
+            }
+            cloud.lastSyncedAt = new Date();
+            setCloudStatusUI('synced', 'Cloud Synced');
+          },
+          (err) => {
+            console.error('Firestore snapshot error:', err);
+            setCloudStatusUI('error', 'Local Only');
+          }
+        );
+      }
+
+      async function initFirebaseCloud() {
+        const cfg = getEffectiveFirebaseConfig();
+        if (!cfg) {
+          setCloudStatusUI('local', 'Local Only');
+          return;
+        }
+
+        try {
+          if (getApps().length > 0) {
+            for (const existing of getApps()) {
+              await deleteApp(existing);
+            }
+          }
+
+          cloud.app = initializeApp(cfg);
+          cloud.auth = getAuth(cloud.app);
+          cloud.db = getFirestore(cloud.app);
+
+          setCloudStatusUI('syncing', 'Authenticating...');
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(cloud.auth, __initial_auth_token);
+          } else if (!cloud.auth.currentUser) {
+            await signInAnonymously(cloud.auth);
+          }
+
+          onAuthStateChanged(cloud.auth, (user) => {
+            cloud.user = user;
+            if (user) {
+              attachCloudListener(user);
+            } else {
+              if (cloud.unsubscribeSnapshot) {
+                cloud.unsubscribeSnapshot();
+                cloud.unsubscribeSnapshot = null;
+              }
+              setCloudStatusUI('local', 'Local Only');
+            }
+          });
+        } catch (err) {
+          console.error('Firebase initialization failed:', err);
+          setCloudStatusUI('error', 'Local Only');
+        }
+      }
+
+      function saveState() {
+        state.updatedAt = Date.now();
+        safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+        pushStateToCloud(false);
+      }
+
+      /* --- FORMATTERS & HELPERS --- */
+      function formatCurrency(num) {
+        const val = Number(num || 0);
+        const sign = val < 0 ? '-' : '';
+        return sign + '$' + Math.abs(val).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getLiquidTotal() {
+        return round2(
+          (Number(state.accounts.distributions) || 0) +
+          (Number(state.accounts.moneyMarket) || 0) +
+          (Number(state.accounts.savings) || 0)
+        );
+      }
+
+      function getMonthlyBurn() {
+        return Math.max(0, round2(state.livingMonthly + state.careerifyFee + (state.expenseModifier || 0)));
+      }
+
+      function syncLiveQuests() {
+        const mmBalance = Math.max(0, round2(state.accounts.moneyMarket));
+        state.quests.forEach((q) => {
+          if (q.syncSource === 'moneyMarket') {
+            q.current = mmBalance;
+            q.completed = q.current >= q.target;
+          } else if (q.syncSource === 'creditCard') {
+            if (state.accounts.creditCard > q.target) {
+              q.target = round2(state.accounts.creditCard);
+            }
+            const paidOff = Math.max(0, round2(q.target - state.accounts.creditCard));
+            q.current = paidOff;
+            q.completed = state.accounts.creditCard <= 0;
+          }
+        });
+      }
+
+      /* --- RANK & XP SYSTEM --- */
+      function calculateTotalXP() {
+        return state.quests.reduce((total, q) => {
+          if (q.completed) return total + q.xp;
+          const ratio = Math.min(1, Math.max(0, q.current / (q.target || 1)));
+          return total + Math.floor(q.xp * 0.4 * ratio);
+        }, 0);
+      }
+
+      function getCurrentRank(xp) {
+        for (let i = RANKS.length - 1; i >= 0; i--) {
+          if (xp >= RANKS[i].minXp) return RANKS[i];
+        }
+        return RANKS[0];
+      }
+
+      function checkRankProgression(prevXP, contextNote) {
+        const prevRank = getCurrentRank(prevXP);
+        const newXP = calculateTotalXP();
+        const newRank = getCurrentRank(newXP);
+
+        if (newRank.lvl > prevRank.lvl) {
+          sound.playLevelUp();
+          showModal(
+            'LEVEL UP: ' + newRank.title,
+            `<p class="text-frost-300 font-bold mb-2">You ascended to Rank Level ${newRank.lvl}!</p>
+             <p class="text-slate-300">${escapeHtml(contextNote || 'Your financial fortress expanded. The capital vanguard march continues toward sovereign rural homesteading.')}</p>`,
+            `<button type="submit" class="px-4 py-2 bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold rounded-xl text-xs">Claim Glory</button>`,
+            () => hideModal()
+          );
+          return true;
+        }
+        return false;
+      }
+
+      /* --- TOAST SYSTEM --- */
+      function showToast(message, tone) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toneClasses =
+          tone === 'success' ? 'border-emerald-500/40 text-emerald-200 bg-slate-900/95' :
+          tone === 'warn' ? 'border-amber-500/40 text-amber-200 bg-slate-900/95' :
+          tone === 'error' ? 'border-rose-500/40 text-rose-200 bg-slate-900/95' :
+          'border-frost-500/40 text-frost-100 bg-slate-900/95';
+
+        const dotClasses =
+          tone === 'success' ? 'bg-emerald-400' :
+          tone === 'warn' ? 'bg-amber-400' :
+          tone === 'error' ? 'bg-rose-400' :
+          'bg-frost-400';
+
+        const el = document.createElement('div');
+        el.className = `toast-enter pointer-events-auto flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium ${toneClasses}`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotClasses}"></span><span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      /* --- STAGGERED WEEKLY PAYDAY FLOW ENGINE --- */
+      function computePaydayFlow(pd, idx, remainingDebt) {
+        const d = new Date(pd.dateStr + 'T12:00:00');
+        const monthNum = d.getMonth() + 1;
+        const year = d.getFullYear();
+
+        const monthlyBurn = getMonthlyBurn();
+        // Pro-rated weekly burn (52 weeks/yr = monthlyBurn * 12 / 52)
+        const weeklyBurn = round2((monthlyBurn * 12) / 52);
+
+        let grossInflow = pd.gross;
+        if (pd.source === 'sifa') {
+          if (state.sifaScenario === 'jan' && year === 2027 && monthNum >= 1) {
+            grossInflow = 0;
+          } else if (state.sifaScenario === 'june' && year === 2027 && monthNum >= 6) {
+            grossInflow = 0;
+          }
+        }
+
+        let livingBurn = weeklyBurn;
+        if (idx === 0) {
+          // Dec 11, 2026: remaining mid-Dec discretionary allowance (Dec 1 rent handled separately)
+          livingBurn = 325.00;
+        }
+
+        let debtPaid = 0;
+        if (remainingDebt > 0) {
+          // Aggressive debt annihilation: allocate available weekly surplus directly to SECU credit card
+          const availableSurplus = Math.max(0, round2(grossInflow - livingBurn));
+          debtPaid = Math.min(remainingDebt, availableSurplus);
+        }
+
+        debtPaid = round2(debtPaid);
+        const netDelta = round2(grossInflow - livingBurn - debtPaid);
+
+        return {
+          source: pd.source,
+          sourceLabel: pd.sourceLabel,
+          grossInflow,
+          livingBurn,
+          debtPaid,
+          netDelta
+        };
+      }
+
+      function applyCashDelta(delta) {
+        const split = { mmDelta: 0, distDelta: 0, savDelta: 0 };
+        if (delta >= 0) {
+          state.accounts.moneyMarket = round2(state.accounts.moneyMarket + delta);
+          split.mmDelta = round2(delta);
+          return split;
+        }
+
+        let remainingOut = Math.abs(delta);
+
+        const fromMM = Math.min(state.accounts.moneyMarket, remainingOut);
+        state.accounts.moneyMarket = round2(state.accounts.moneyMarket - fromMM);
+        split.mmDelta = round2(-fromMM);
+        remainingOut = round2(remainingOut - fromMM);
+
+        if (remainingOut > 0) {
+          const fromDist = Math.min(state.accounts.distributions, remainingOut);
+          state.accounts.distributions = round2(state.accounts.distributions - fromDist);
+          split.distDelta = round2(-fromDist);
+          remainingOut = round2(remainingOut - fromDist);
+        }
+
+        if (remainingOut > 0) {
+          const fromSav = Math.min(state.accounts.savings, remainingOut);
+          state.accounts.savings = round2(state.accounts.savings - fromSav);
+          split.savDelta = round2(-fromSav);
+          remainingOut = round2(remainingOut - fromSav);
+        }
+
+        if (remainingOut > 0) {
+          state.accounts.distributions = round2(state.accounts.distributions - remainingOut);
+          split.distDelta = round2(split.distDelta - remainingOut);
+        }
+
+        return split;
+      }
+
+      function reverseCashDelta(rec) {
+        if (rec && (rec.mmDelta !== undefined || rec.distDelta !== undefined || rec.savDelta !== undefined)) {
+          state.accounts.moneyMarket = Math.max(0, round2(state.accounts.moneyMarket - (rec.mmDelta || 0)));
+          state.accounts.distributions = Math.max(0, round2(state.accounts.distributions - (rec.distDelta || 0)));
+          state.accounts.savings = Math.max(0, round2(state.accounts.savings - (rec.savDelta || 0)));
+        } else if (rec && rec.netDelta !== undefined) {
+          state.accounts.moneyMarket = Math.max(0, round2(state.accounts.moneyMarket - rec.netDelta));
+        }
+      }
+
+      function toggleDec1Rent(markPaid) {
+        if (markPaid && !state.dec1RentPaid) {
+          const prevXP = calculateTotalXP();
+          const split = { mmDelta: 0, distDelta: 0, savDelta: 0 };
+          let remaining = DEC1_RENT_AMOUNT;
+
+          const fromDist = Math.min(state.accounts.distributions, remaining);
+          state.accounts.distributions = round2(state.accounts.distributions - fromDist);
+          split.distDelta = round2(-fromDist);
+          remaining = round2(remaining - fromDist);
+
+          if (remaining > 0) {
+            const fromMM = Math.min(state.accounts.moneyMarket, remaining);
+            state.accounts.moneyMarket = round2(state.accounts.moneyMarket - fromMM);
+            split.mmDelta = round2(-fromMM);
+            remaining = round2(remaining - fromMM);
+          }
+
+          if (remaining > 0) {
+            const fromSav = Math.min(state.accounts.savings, remaining);
+            state.accounts.savings = round2(state.accounts.savings - fromSav);
+            split.savDelta = round2(-fromSav);
+          }
+
+          state.dec1RentPaid = true;
+          state.dec1RentSplit = split;
+          syncLiveQuests();
+          saveState();
+          sound.playCoin();
+          refreshAll();
+          checkRankProgression(prevXP);
+          showToast('Dec 1 Rent (-$695.00) marked paid from SECU accounts.', 'info');
+        } else if (!markPaid && state.dec1RentPaid) {
+          if (state.dec1RentSplit) {
+            reverseCashDelta(state.dec1RentSplit);
+          } else {
+            state.accounts.distributions = round2(state.accounts.distributions + DEC1_RENT_AMOUNT);
+          }
+          state.dec1RentPaid = false;
+          delete state.dec1RentSplit;
+          syncLiveQuests();
+          saveState();
+          sound.playCoin();
+          refreshAll();
+          showToast('Dec 1 Rent payment undone (+$695.00 restored).', 'warn');
+        }
+      }
+
+      function depositPayday(paydayId, silentAuto) {
+        if (state.claimedPaydays[paydayId]) return false;
+        const idx = PAYDAY_LIST.findIndex((p) => p.id === paydayId);
+        if (idx === -1) return false;
+
+        const prevXP = calculateTotalXP();
+        const pd = PAYDAY_LIST[idx];
+        const flow = computePaydayFlow(pd, idx, state.accounts.creditCard);
+
+        const split = applyCashDelta(flow.netDelta);
+        if (flow.debtPaid > 0) {
+          state.accounts.creditCard = Math.max(0, round2(state.accounts.creditCard - flow.debtPaid));
+        }
+
+        state.claimedPaydays[paydayId] = { ...flow, ...split };
+        syncLiveQuests();
+        saveState();
+
+        if (!silentAuto) {
+          const leveledUp = checkRankProgression(
+            prevXP,
+            `${pd.label} (${pd.sourceLabel}) deposited (${flow.netDelta >= 0 ? '+' : ''}${formatCurrency(flow.netDelta)} net reserve).`
+          );
+          if (!leveledUp) {
+            sound.playVictory();
+            showToast(
+              `${pd.label} (${pd.sourceLabel}) deposited (${flow.netDelta >= 0 ? '+' : ''}${formatCurrency(flow.netDelta)} reserve${flow.debtPaid > 0 ? `, -${formatCurrency(flow.debtPaid)} debt` : ''}).`,
+              'success'
+            );
+          }
+        }
+        return true;
+      }
+
+      function undoPayday(paydayId) {
+        const rec = state.claimedPaydays[paydayId];
+        if (!rec) return;
+
+        reverseCashDelta(rec);
+        if (rec.debtPaid > 0) {
+          state.accounts.creditCard = round2(state.accounts.creditCard + rec.debtPaid);
+        }
+
+        delete state.claimedPaydays[paydayId];
+        state.skippedAutoPaydays[paydayId] = true;
+
+        syncLiveQuests();
+        saveState();
+        sound.playCoin();
+        refreshAll();
+        showToast('Payday deposit undone and accounts restored.', 'warn');
+      }
+
+      function runAutoPilotSync() {
+        const statusEl = document.getElementById('autopilot-status-text');
+        const now = new Date();
+        const todayStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+        if (!state.autoPilotSync) {
+          if (statusEl) statusEl.textContent = `Auto-Pilot Paused (${todayStr})`;
+          return;
+        }
+
+        let newlyCredited = 0;
+        PAYDAY_LIST.forEach((pd) => {
+          const pdDate = new Date(pd.dateStr + 'T00:00:00');
+          if (now >= pdDate && !state.claimedPaydays[pd.id] && !state.skippedAutoPaydays[pd.id]) {
+            if (depositPayday(pd.id, true)) {
+              newlyCredited++;
+            }
+          }
+        });
+
+        const totalClaimed = Object.keys(state.claimedPaydays).length;
+        if (statusEl) {
+          statusEl.textContent = `Auto-Pilot Active (${todayStr}) · ${totalClaimed}/${PAYDAY_LIST.length} Credited`;
+        }
+
+        if (newlyCredited > 0) {
+          sound.playVictory();
+          showToast(`Auto-Pilot credited ${newlyCredited} elapsed payday${newlyCredited > 1 ? 's' : ''}.`, 'success');
+        }
+      }
+
+      /* --- HORIZON SCHEDULE BUILDER (34 EVENTS: BASELINE + DEC 1 RENT + 32 STAGGERED PAYDAYS) --- */
+      function generatePaycheckHorizon() {
+        const liveLiquid = getLiquidTotal();
+        const claimedSum = Object.values(state.claimedPaydays).reduce((acc, rec) => acc + (Number(rec.netDelta) || 0), 0);
+        const rentAppliedOffset = state.dec1RentPaid ? DEC1_RENT_AMOUNT : 0;
+
+        const nov29Cash = round2(liveLiquid - claimedSum + rentAppliedOffset);
+        let runningCash = nov29Cash;
+        let simulatedDebt = state.accounts.creditCard;
+
+        const rows = [
+          {
+            id: 'start_nov_29',
+            dateStr: '2026-11-29',
+            date: 'Nov 29, 2026',
+            rowType: 'baseline',
+            source: 'anchor',
+            sourceLabel: 'SECU Anchor',
+            isClaimed: false,
+            grossInflow: 0,
+            livingBurn: 0,
+            debtPaid: 0,
+            netReserve: runningCash,
+            remainingDebt: simulatedDebt,
+            milestone: 'Starting SECU Snapshot'
+          }
+        ];
+
+        runningCash = round2(runningCash - DEC1_RENT_AMOUNT);
+        rows.push({
+          id: 'rent_dec_1',
+          dateStr: '2026-12-01',
+          date: 'Dec 1, 2026',
+          rowType: 'rent',
+          source: 'rent',
+          sourceLabel: 'Fixed Outflow',
+          isClaimed: Boolean(state.dec1RentPaid),
+          grossInflow: 0,
+          livingBurn: DEC1_RENT_AMOUNT,
+          debtPaid: 0,
+          netReserve: runningCash,
+          remainingDebt: simulatedDebt,
+          milestone: state.dec1RentPaid ? 'Dec 1 Rent Cleared' : 'Dec 1 Rent Due (-$695)'
+        });
+
+        PAYDAY_LIST.forEach((pd, idx) => {
+          const isClaimed = Boolean(state.claimedPaydays[pd.id]);
+          let flow;
+
+          if (isClaimed) {
+            flow = state.claimedPaydays[pd.id];
+            runningCash = round2(runningCash + flow.netDelta);
+          } else {
+            flow = computePaydayFlow(pd, idx, simulatedDebt);
+            runningCash = round2(runningCash + flow.netDelta);
+            simulatedDebt = Math.max(0, round2(simulatedDebt - flow.debtPaid));
+          }
+
+          let milestone = '';
+          if (flow.debtPaid > 0 && simulatedDebt === 0 && !isClaimed) {
+            milestone = 'SECU Credit Card 100% Slayed!';
+          } else if (flow.debtPaid > 0) {
+            milestone = `CC Strike (-${formatCurrency(flow.debtPaid)})`;
+          } else if (idx === 1) {
+            milestone = 'First E2 Optics Payday';
+          } else if (runningCash >= 25000) {
+            milestone = 'Homestead Seed ($25,000+)';
+          } else if (runningCash >= 14244) {
+            milestone = 'Rome Fund ($14,244+)';
+          } else if (runningCash >= 8244) {
+            milestone = '6-Mo Citadel ($8,244+)';
+          } else if (runningCash >= 4122) {
+            milestone = '3-Mo Ward ($4,122+)';
+          } else {
+            milestone = 'Building Cash Velocity';
+          }
+
+          rows.push({
+            id: pd.id,
+            dateStr: pd.dateStr,
+            date: pd.label,
+            rowType: 'payday',
+            source: pd.source,
+            sourceLabel: pd.sourceLabel,
+            isClaimed,
+            grossInflow: flow.grossInflow,
+            livingBurn: flow.livingBurn,
+            debtPaid: flow.debtPaid,
+            netReserve: runningCash,
+            remainingDebt: isClaimed ? state.accounts.creditCard : simulatedDebt,
+            milestone
+          });
+        });
+
+        return rows;
+      }
+
+      function computeMilestoneETAs(schedule) {
+        const findFirstDate = (predicate) => {
+          const match = schedule.find(predicate);
+          return match ? match.date : 'After Jul 2027';
+        };
+
+        const debtFreeDate = state.accounts.creditCard <= 0
+          ? 'Slayed!'
+          : findFirstDate((r) => r.rowType === 'payday' && !r.isClaimed && r.remainingDebt === 0);
+
+        return {
+          debtFree: debtFreeDate,
+          ward3Mo: findFirstDate((r) => r.netReserve >= 4122),
+          citadel6Mo: findFirstDate((r) => r.netReserve >= 8244),
+          romeFund: findFirstDate((r) => r.netReserve >= 14244),
+          homestead: findFirstDate((r) => r.netReserve >= 25000)
+        };
+      }
+
+      /* --- WORKSPACE TABS --- */
+      function setActiveTab(tabId) {
+        state.activeTab = tabId;
+        saveState();
+
+        const tabs = ['overview', 'ledger', 'quests', 'playbook'];
+        tabs.forEach((t) => {
+          const panel = document.getElementById(`tab-panel-${t}`);
+          if (panel) panel.classList.toggle('hidden', t !== tabId);
+        });
+
+        document.querySelectorAll('.workspace-tab-btn').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-tab') === tabId;
+          btn.className = isCurrent
+            ? 'workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-frost-500/20 text-frost-200 border border-frost-400/40 shadow-sm'
+            : 'workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent';
+        });
+
+        if (tabId === 'overview') {
+          requestAnimationFrame(() => renderHorizonChart());
+        }
+      }
+
+      /* --- UI RENDERERS --- */
+      function updateHUD(schedule) {
+        const liquidTotal = getLiquidTotal();
+        document.getElementById('hud-liquid-cash').textContent = formatCurrency(liquidTotal);
+        document.getElementById('hud-mm').textContent = formatCurrency(state.accounts.moneyMarket);
+        document.getElementById('hud-dist').textContent = formatCurrency(state.accounts.distributions);
+        document.getElementById('hud-sav').textContent = formatCurrency(state.accounts.savings);
+        document.getElementById('hud-cc-debt').textContent = formatCurrency(state.accounts.creditCard);
+
+        // Proportional Stacked Account Distribution Bar
+        const barDist = document.getElementById('bar-dist');
+        const barSav = document.getElementById('bar-sav');
+        const barMm = document.getElementById('bar-mm');
+        if (barDist && barSav && barMm) {
+          if (liquidTotal > 0) {
+            barDist.style.width = `${(state.accounts.distributions / liquidTotal) * 100}%`;
+            barSav.style.width = `${(state.accounts.savings / liquidTotal) * 100}%`;
+            barMm.style.width = `${(state.accounts.moneyMarket / liquidTotal) * 100}%`;
+          } else {
+            barDist.style.width = '0%';
+            barSav.style.width = '0%';
+            barMm.style.width = '0%';
+          }
+        }
+
+        const rentBtn = document.getElementById('hud-rent-toggle-btn');
+        if (rentBtn) {
+          if (state.dec1RentPaid) {
+            rentBtn.textContent = 'Dec 1 Rent Paid';
+            rentBtn.className = 'text-[11px] font-mono px-2 py-1 rounded-lg border transition text-emerald-300 bg-emerald-500/15 border-emerald-500/35 hover:bg-emerald-500/25';
+          } else {
+            rentBtn.textContent = 'Dec 1 Rent Due (-$695)';
+            rentBtn.className = 'text-[11px] font-mono px-2 py-1 rounded-lg border transition text-amber-300 bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20';
+          }
+        }
+
+        const pendingBadge = document.getElementById('hud-pending-badge');
+        if (pendingBadge) {
+          const pendingAmt = round2(state.accounts.pendingCreditCard);
+          pendingBadge.textContent = pendingAmt > 0
+            ? `+${formatCurrency(pendingAmt)} pending`
+            : '$0.00 pending';
+          pendingBadge.className = pendingAmt > 0
+            ? 'inline-block px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono tabular-nums text-[11px]'
+            : 'inline-block px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700 font-mono tabular-nums text-[11px]';
+        }
+
+        const monthlyInterest = round2((state.accounts.creditCard * CC_APR) / 12);
+        const aprCostEl = document.getElementById('hud-debt-apr-cost');
+        if (aprCostEl) {
+          aprCostEl.textContent = state.accounts.creditCard > 0
+            ? `~${formatCurrency(monthlyInterest)}/mo int.`
+            : '$0.00/mo int.';
+        }
+
+        // Dynamic Debt ETA
+        const etas = computeMilestoneETAs(schedule || generatePaycheckHorizon());
+        const debtTargetEl = document.getElementById('hud-debt-target');
+        if (debtTargetEl) {
+          debtTargetEl.textContent = state.accounts.creditCard <= 0
+            ? 'Status: 100% Debt Free'
+            : `Slay ETA: ${etas.debtFree}`;
+        }
+
+        // Dynamic Staggered Weekly Inflow & Monthly Net Velocity
+        const totalMonthlyBurn = getMonthlyBurn();
+        document.getElementById('hud-living-burn').textContent = formatCurrency(totalMonthlyBurn) + '/mo';
+
+        const activeSifa = state.sifaScenario === 'jan' ? 0 : SIFA_BIWEEKLY;
+        const biWeeklyInflow = round2(activeSifa + E2_BIWEEKLY);
+        const monthlyGross = round2((biWeeklyInflow * 26) / 12);
+        const monthlySurplus = round2(monthlyGross - totalMonthlyBurn);
+        const savingsRate = monthlyGross > 0 ? Math.max(0, Math.round((monthlySurplus / monthlyGross) * 1000) / 10) : 0;
+
+        document.getElementById('hud-inflow').textContent = formatCurrency(biWeeklyInflow);
+        document.getElementById('hud-inflow-monthly').textContent = `${formatCurrency(monthlyGross)}/mo equiv. (26/yr)`;
+        document.getElementById('hud-sifa-rate').textContent = formatCurrency(activeSifa);
+
+        const sifaAlert = document.getElementById('hud-sifa-alert');
+        const inflowMode = document.getElementById('hud-inflow-mode');
+        if (sifaAlert && inflowMode) {
+          if (state.sifaScenario === 'jan') {
+            inflowMode.textContent = 'Stress Test';
+            inflowMode.className = 'text-[11px] text-amber-400 font-mono';
+            sifaAlert.textContent = 'Simulating SIFA lost Jan 2027 (E2 bi-weekly only)';
+            sifaAlert.classList.remove('hidden');
+          } else if (state.sifaScenario === 'june') {
+            inflowMode.textContent = 'Jun Stress';
+            inflowMode.className = 'text-[11px] text-amber-400 font-mono';
+            sifaAlert.textContent = 'Drops to $1,600/bw ($3,466.67/mo) in Jun 2027';
+            sifaAlert.classList.remove('hidden');
+          } else {
+            inflowMode.textContent = 'Every Friday';
+            inflowMode.className = 'text-[11px] text-frost-400 font-mono';
+            sifaAlert.classList.add('hidden');
+          }
+        }
+
+        const surplusEl = document.getElementById('hud-surplus');
+        const surplusBadge = document.getElementById('hud-surplus-badge');
+        surplusEl.textContent = (monthlySurplus >= 0 ? '+' : '') + formatCurrency(monthlySurplus);
+        if (monthlySurplus >= 0) {
+          surplusEl.className = 'text-2xl lg:text-3xl font-bold font-mono tabular-nums text-emerald-300 tracking-tight';
+          surplusBadge.textContent = 'Surplus';
+          surplusBadge.className = 'text-xs text-emerald-400 font-mono';
+        } else {
+          surplusEl.className = 'text-2xl lg:text-3xl font-bold font-mono tabular-nums text-rose-400 tracking-tight';
+          surplusBadge.textContent = 'Deficit';
+          surplusBadge.className = 'text-xs text-rose-400 font-mono';
+        }
+
+        const rateEl = document.getElementById('hud-savings-rate');
+        if (rateEl) {
+          rateEl.textContent = `${savingsRate}% savings velocity`;
+        }
+
+        // Next Payday Claim Button Label
+        const nextPd = PAYDAY_LIST.find((pd) => !state.claimedPaydays[pd.id]);
+        const claimLabel = document.getElementById('claim-next-payday-label');
+        const claimBtn = document.getElementById('claim-next-payday-btn');
+        if (claimLabel && claimBtn) {
+          if (nextPd) {
+            const shortDate = nextPd.label.replace(', 2026', '').replace(', 2027', '');
+            const tag = nextPd.source === 'sifa' ? 'SIFA' : 'E2';
+            claimLabel.textContent = `+ Claim ${shortDate} (${tag})`;
+            claimBtn.classList.remove('opacity-50');
+          } else {
+            claimLabel.textContent = 'All 32 Paydays Claimed';
+            claimBtn.classList.add('opacity-50');
+          }
+        }
+
+        // Rank & XP Bar
+        const totalXP = calculateTotalXP();
+        const rank = getCurrentRank(totalXP);
+        document.getElementById('player-title').textContent = rank.title;
+        document.getElementById('player-level').textContent = 'LVL ' + rank.lvl;
+        document.getElementById('player-xp-text').textContent = totalXP + ' XP';
+
+        const range = rank.maxXp - rank.minXp;
+        const pct = Math.min(100, Math.max(0, ((totalXP - rank.minXp) / range) * 100));
+        document.getElementById('player-xp-bar').style.width = pct + '%';
+
+        // Tab Badge Counts
+        const claimedCount = Object.keys(state.claimedPaydays).length;
+        const completedQuests = state.quests.filter((q) => q.completed).length;
+        const verifiedPlaybook = Object.values(state.playbookVerified).filter(Boolean).length;
+
+        const ledgerBadge = document.getElementById('tab-badge-ledger');
+        if (ledgerBadge) ledgerBadge.textContent = `${claimedCount}/${PAYDAY_LIST.length}`;
+
+        const questsBadge = document.getElementById('tab-badge-quests');
+        if (questsBadge) questsBadge.textContent = `${completedQuests}/${state.quests.length}`;
+
+        const playbookBadge = document.getElementById('tab-badge-playbook');
+        if (playbookBadge) playbookBadge.textContent = `${verifiedPlaybook}/3`;
+      }
+
+      function renderMilestoneStepper(schedule) {
+        const container = document.getElementById('milestone-roadmap-stepper');
+        if (!container) return;
+        const etas = computeMilestoneETAs(schedule);
+        const liquid = getLiquidTotal();
+
+        const steps = [
+          {
+            step: '01',
+            label: 'Debt Free',
+            target: '$0 CC Debt',
+            eta: etas.debtFree,
+            pct: state.accounts.creditCard <= 0 ? 100 : Math.max(0, Math.min(99, Math.round(((2849.10 - state.accounts.creditCard) / 2849.10) * 100))),
+            done: state.accounts.creditCard <= 0
+          },
+          {
+            step: '02',
+            label: '3-Mo Ward',
+            target: '$4,122 Reserve',
+            eta: etas.ward3Mo,
+            pct: Math.min(100, Math.round((liquid / 4122) * 100)),
+            done: liquid >= 4122 || state.accounts.moneyMarket >= 4122
+          },
+          {
+            step: '03',
+            label: '6-Mo Citadel',
+            target: '$8,244 Reserve',
+            eta: etas.citadel6Mo,
+            pct: Math.min(100, Math.round((liquid / 8244) * 100)),
+            done: liquid >= 8244 || state.accounts.moneyMarket >= 8244
+          },
+          {
+            step: '04',
+            label: 'Rome Fund',
+            target: '$14,244 Total',
+            eta: etas.romeFund,
+            pct: Math.min(100, Math.round((liquid / 14244) * 100)),
+            done: liquid >= 14244
+          },
+          {
+            step: '05',
+            label: 'Homestead Seed',
+            target: '$25,000 Seed',
+            eta: etas.homestead,
+            pct: Math.min(100, Math.round((liquid / 25000) * 100)),
+            done: liquid >= 25000
+          }
+        ];
+
+        container.innerHTML = steps.map((s) => {
+          const cardClass = s.done
+            ? 'bg-emerald-950/25 border-emerald-500/40'
+            : 'bg-slate-900/75 border-slate-800 hover:border-frost-500/30';
+          const badgeHtml = s.done
+            ? `<span class="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-[11px] font-bold">&#10003;</span>`
+            : `<span class="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 flex items-center justify-center text-[10px] font-mono">${s.step}</span>`;
+
+          return `
+            <div class="rounded-2xl p-3.5 border transition ${cardClass} flex flex-col justify-between space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-white">${escapeHtml(s.label)}</span>
+                ${badgeHtml}
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>${escapeHtml(s.target)}</span>
+                  <span class="${s.done ? 'text-emerald-300' : 'text-frost-300'}">${s.pct}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500 ${s.done ? 'bg-emerald-400' : 'bg-gradient-to-r from-frost-500 to-sky-300'}" style="width: ${s.pct}%"></div>
+                </div>
+                <div class="text-xs font-mono font-bold ${s.done ? 'text-emerald-300' : 'text-amber-300'} pt-0.5">
+                  ${s.done ? 'Achieved' : 'ETA: ' + escapeHtml(s.eta)}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderUpcomingPreview(schedule) {
+        const grid = document.getElementById('upcoming-preview-grid');
+        if (!grid) return;
+
+        const upcoming = schedule
+          .filter((r) => (r.rowType === 'rent' || r.rowType === 'payday') && !r.isClaimed)
+          .slice(0, 3);
+
+        if (upcoming.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-slate-900/70 rounded-2xl p-5 border border-emerald-500/30 text-center text-xs text-emerald-300 font-medium">
+              All 32 scheduled paydays and Dec 1 rent have been deposited! Switch to the Paycheck Ledger tab to inspect your full history.
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = upcoming.map((row) => {
+          const isRent = row.rowType === 'rent';
+          const isSifa = row.source === 'sifa';
+          const badgeStyle = isRent
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            : isSifa
+              ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+              : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+
+          const actionBtn = isRent
+            ? `<button type="button" class="preview-rent-pay-btn px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/35 text-xs font-semibold transition">Pay Rent (-$695)</button>`
+            : `<button type="button" class="preview-payday-deposit-btn px-3 py-1.5 rounded-lg bg-frost-500/20 hover:bg-frost-500/35 text-frost-100 border border-frost-400/35 text-xs font-semibold transition" data-id="${escapeHtml(row.id)}">Deposit Payday</button>`;
+
+          return `
+            <div class="bg-slate-900/75 rounded-2xl p-4 border border-slate-800 hover:border-frost-500/30 transition flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono font-bold text-white">${escapeHtml(row.date)}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${badgeStyle}">
+                    ${escapeHtml(row.sourceLabel)}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(row.milestone)}</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px] font-mono tabular-nums bg-slate-950/75 rounded-xl p-2.5 border border-slate-800/80">
+                <div>
+                  <div class="text-slate-500 text-[10px]">Inflow / Out</div>
+                  <div class="text-slate-200 font-semibold">${isRent ? '-$695.00' : '+' + formatCurrency(row.grossInflow)}</div>
+                </div>
+                <div>
+                  <div class="text-slate-500 text-[10px]">Proj. Reserve</div>
+                  <div class="text-emerald-300 font-semibold">${formatCurrency(row.netReserve)}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-0.5">
+                <span class="text-[11px] font-mono text-rose-300">${row.debtPaid > 0 ? 'Debt Slay: -' + formatCurrency(row.debtPaid) : ''}</span>
+                ${actionBtn}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.preview-rent-pay-btn').forEach((btn) => {
+          btn.addEventListener('click', () => toggleDec1Rent(true));
+        });
+        grid.querySelectorAll('.preview-payday-deposit-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const pdId = e.currentTarget.getAttribute('data-id');
+            if (!pdId) return;
+            delete state.skippedAutoPaydays[pdId];
+            depositPayday(pdId, false);
+            refreshAll();
+          });
+        });
+      }
+
+      function renderQuests() {
+        const container = document.getElementById('quest-cards-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const completedCount = state.quests.filter((q) => q.completed).length;
+        const badge = document.getElementById('quests-completed-badge');
+        if (badge) {
+          badge.textContent = `${completedCount} / ${state.quests.length} Completed`;
+        }
+
+        document.querySelectorAll('.quest-filter-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-filter') === state.questFilter;
+          btn.className = isActive
+            ? 'quest-filter-btn px-3 py-1 rounded-lg font-semibold transition bg-frost-500/25 text-frost-200'
+            : 'quest-filter-btn px-3 py-1 rounded-lg font-medium transition text-slate-400 hover:text-slate-200';
+        });
+
+        const visibleQuests = state.quests.filter((q) => {
+          if (state.questFilter === 'active') return !q.completed;
+          if (state.questFilter === 'completed') return q.completed;
+          return true;
+        });
+
+        if (visibleQuests.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full frost-glass rounded-2xl p-8 border border-slate-800 text-center text-sm text-slate-400">
+              No quests in this view yet. Switch filters or add a custom objective.
+            </div>
+          `;
+          return;
+        }
+
+        visibleQuests.forEach((q) => {
+          const card = document.createElement('div');
+          card.className = `frost-glass rounded-2xl p-5 border transition duration-200 flex flex-col justify-between ${
+            q.completed
+              ? 'border-emerald-500/40 bg-emerald-950/20'
+              : 'border-frost-500/25 hover:border-frost-400/50 hover:bg-glacier-cardHover'
+          }`;
+
+          const progressPct = Math.min(100, Math.round((q.current / (q.target || 1)) * 100));
+          const badgeClass =
+            q.type === 'main' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' :
+            q.type === 'milestone' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
+            q.type === 'adventure' ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' :
+            q.type === 'legendary' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
+            'bg-frost-500/20 text-frost-300 border border-frost-500/30';
+
+          const isSynced = Boolean(q.syncSource);
+          const isCustom = q.id.startsWith('custom_');
+
+          let footerActionsHtml = '';
+          if (q.syncSource === 'creditCard') {
+            footerActionsHtml = `
+              <button type="button" class="quest-sync-cc-btn text-xs px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 font-semibold transition w-full">
+                ${q.completed ? 'Debt Annihilated (Edit Balances)' : 'Apply Credit Card Paydown'}
+              </button>
+            `;
+          } else if (q.syncSource === 'moneyMarket') {
+            footerActionsHtml = `
+              <button type="button" class="quest-sync-mm-btn text-xs px-3 py-1.5 rounded-lg bg-frost-500/20 hover:bg-frost-500/35 text-frost-200 border border-frost-400/35 font-semibold transition w-full">
+                ${q.completed ? 'Citadel Funded (Edit Reserve)' : 'Update Money Market Reserve'}
+              </button>
+            `;
+          } else {
+            footerActionsHtml = `
+              <div class="flex items-center space-x-1.5">
+                <button type="button" class="quest-adjust-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono transition" data-id="${escapeHtml(q.id)}">
+                  Edit Fund
+                </button>
+                ${isCustom ? `
+                  <button type="button" class="quest-delete-btn p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 text-slate-400 hover:text-rose-300 border border-slate-700 transition" data-id="${escapeHtml(q.id)}" title="Delete Custom Quest" aria-label="Delete Custom Quest">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+              <button type="button" class="quest-toggle-btn text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center space-x-1.5 ${
+                q.completed
+                  ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                  : 'bg-gradient-to-r from-frost-500 to-sky-600 hover:from-frost-400 hover:to-sky-500 text-slate-950 font-bold shadow-ice-glow'
+              }" data-id="${escapeHtml(q.id)}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${q.completed ? 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9' : 'M5 13l4 4L19 7'}"/>
+                </svg>
+                <span>${q.completed ? 'Reopen' : 'Complete'}</span>
+              </button>
+            `;
+          }
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md font-mono text-[10px] uppercase font-semibold ${badgeClass}">
+                    ${escapeHtml(q.category)}
+                  </span>
+                  ${isSynced ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-[9px] uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Live Sync</span>` : ''}
+                </div>
+                <span class="font-mono text-frost-300 font-bold shrink-0">+${q.xp} XP</span>
+              </div>
+
+              <h4 class="font-display font-bold text-base text-white tracking-wide ${q.completed ? 'line-through text-slate-400' : ''}">
+                ${escapeHtml(q.title)}
+              </h4>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                ${escapeHtml(q.description)}
+              </p>
+
+              <div class="mt-4 space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-mono tabular-nums">
+                  <span class="text-slate-400">Target: <strong class="text-slate-200">${formatCurrency(q.target)}</strong></span>
+                  <span class="${q.completed ? 'text-emerald-400' : 'text-frost-300'} font-semibold">${progressPct}%</span>
+                </div>
+                <div class="w-full bg-slate-800/90 h-2 rounded-full overflow-hidden border border-slate-700/50">
+                  <div class="h-full rounded-full transition-all duration-500 ${
+                    q.completed ? 'bg-emerald-400' : 'bg-gradient-to-r from-frost-500 to-sky-300'
+                  }" style="width: ${progressPct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500 font-mono tabular-nums">
+                  <span>${q.syncSource === 'creditCard' ? 'Paid Off' : 'Funded'}: ${formatCurrency(q.current)}</span>
+                  <span>Due: ${escapeHtml(q.dueDate)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              ${footerActionsHtml}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        attachQuestEvents();
+      }
+
+      function renderHorizonLedger(schedule) {
+        const tbody = document.getElementById('paycheck-ledger-rows');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        document.querySelectorAll('.ledger-filter-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-filter') === state.ledgerFilter;
+          btn.className = isActive
+            ? 'ledger-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition bg-frost-500/25 text-frost-200'
+            : 'ledger-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-slate-200';
+        });
+
+        const filteredRows = schedule.filter((row) => {
+          if (state.ledgerFilter === 'sifa') return row.source === 'sifa';
+          if (state.ledgerFilter === 'e2') return row.source === 'e2';
+          if (state.ledgerFilter === 'unclaimed') {
+            return (row.rowType === 'rent' || row.rowType === 'payday') && !row.isClaimed;
+          }
+          return true;
+        });
+
+        if (filteredRows.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="py-8 px-4 text-center font-sans text-xs text-slate-400">
+                No ledger entries match this filter.
+              </td>
+            </tr>
+          `;
+          renderHorizonChart(schedule);
+          return;
+        }
+
+        filteredRows.forEach((row, i) => {
+          const tr = document.createElement('tr');
+          tr.className = `hover:bg-slate-900/60 transition ${
+            row.isClaimed
+              ? 'bg-emerald-950/15'
+              : row.rowType === 'baseline'
+                ? 'bg-frost-950/25'
+                : row.rowType === 'rent'
+                  ? 'bg-amber-950/15'
+                  : i % 2 === 0
+                    ? 'bg-slate-950/20'
+                    : 'bg-transparent'
+          }`;
+
+          let sourceBadgeHtml = '';
+          if (row.source === 'sifa') {
+            sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold">J1 &middot; SIFA</span>`;
+          } else if (row.source === 'e2') {
+            sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-semibold">J2 &middot; E2 Optics</span>`;
+          } else if (row.source === 'rent') {
+            sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">Fixed Outflow</span>`;
+          } else {
+            sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold">SECU Anchor</span>`;
+          }
+
+          let milestoneHtml = `<span class="text-slate-400 font-sans">${escapeHtml(row.milestone)}</span>`;
+          if (row.milestone.includes('SECU Credit Card') || row.milestone.includes('CC Strike')) {
+            milestoneHtml = `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-sans font-bold">${escapeHtml(row.milestone)}</span>`;
+          } else if (row.milestone.includes('Homestead')) {
+            milestoneHtml = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-sans font-bold">${escapeHtml(row.milestone)}</span>`;
+          } else if (row.milestone.includes('Rome')) {
+            milestoneHtml = `<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-[10px] font-sans font-bold">${escapeHtml(row.milestone)}</span>`;
+          } else if (row.milestone.includes('Citadel')) {
+            milestoneHtml = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-sans font-bold">${escapeHtml(row.milestone)}</span>`;
+          } else if (row.milestone.includes('Ward')) {
+            milestoneHtml = `<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[10px] font-sans font-bold">${escapeHtml(row.milestone)}</span>`;
+          } else if (row.rowType === 'baseline') {
+            milestoneHtml = `<span class="px-2 py-0.5 rounded bg-slate-800 text-frost-200 border border-frost-500/30 text-[10px] font-sans font-semibold">${escapeHtml(row.milestone)}</span>`;
+          } else if (row.rowType === 'rent') {
+            milestoneHtml = `<span class="px-2 py-0.5 rounded ${row.isClaimed ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'} border text-[10px] font-sans font-semibold">${escapeHtml(row.milestone)}</span>`;
+          }
+
+          let actionHtml = '';
+          if (row.rowType === 'baseline') {
+            actionHtml = `<span class="px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700 text-[10px]">Anchor</span>`;
+          } else if (row.rowType === 'rent') {
+            actionHtml = row.isClaimed
+              ? `<div class="flex items-center justify-end space-x-2">
+                   <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Paid</span>
+                   <button type="button" class="rent-undo-btn text-[10px] text-slate-400 hover:text-rose-300 underline">Undo</button>
+                 </div>`
+              : `<button type="button" class="rent-pay-btn px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/35 text-[10px] font-semibold transition">Pay Rent</button>`;
+          } else if (row.isClaimed) {
+            actionHtml = `
+              <div class="flex items-center justify-end space-x-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Deposited</span>
+                <button type="button" class="payday-undo-btn text-[10px] text-slate-400 hover:text-rose-300 underline" data-id="${escapeHtml(row.id)}">Undo</button>
+              </div>
+            `;
+          } else {
+            actionHtml = `
+              <button type="button" class="payday-deposit-btn px-2.5 py-1 rounded-lg bg-frost-500/20 hover:bg-frost-500/40 text-frost-200 border border-frost-400/30 text-[10px] font-semibold transition" data-id="${escapeHtml(row.id)}">
+                Deposit
+              </button>
+            `;
+          }
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-4 font-semibold ${row.isClaimed ? 'text-emerald-300' : 'text-slate-200'}">${escapeHtml(row.date)}</td>
+            <td class="py-2.5 px-3">${sourceBadgeHtml}</td>
+            <td class="py-2.5 px-3 ${row.grossInflow > 0 ? (row.source === 'sifa' ? 'text-cyan-300 font-semibold' : 'text-indigo-300 font-semibold') : 'text-slate-600'}">${row.grossInflow > 0 ? '+' + formatCurrency(row.grossInflow) : '$0.00'}</td>
+            <td class="py-2.5 px-3 ${row.livingBurn > 0 ? 'text-slate-300' : 'text-slate-600'}">${row.livingBurn > 0 ? '-' + formatCurrency(row.livingBurn) : '$0.00'}</td>
+            <td class="py-2.5 px-3 ${row.debtPaid > 0 ? 'text-rose-400 font-bold' : 'text-slate-600'}">${row.debtPaid > 0 ? '-' + formatCurrency(row.debtPaid) : '$0.00'}</td>
+            <td class="py-2.5 px-4 font-bold text-sm ${row.netReserve < 0 ? 'text-rose-400' : 'text-white'}">${formatCurrency(row.netReserve)}</td>
+            <td class="py-2.5 px-4">${milestoneHtml}</td>
+            <td class="py-2.5 px-4 text-right">${actionHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.rent-pay-btn').forEach((btn) => {
+          btn.addEventListener('click', () => toggleDec1Rent(true));
+        });
+        tbody.querySelectorAll('.rent-undo-btn').forEach((btn) => {
+          btn.addEventListener('click', () => toggleDec1Rent(false));
+        });
+        tbody.querySelectorAll('.payday-deposit-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const pdId = e.currentTarget.getAttribute('data-id');
+            if (!pdId) return;
+            delete state.skippedAutoPaydays[pdId];
+            depositPayday(pdId, false);
+            refreshAll();
+          });
+        });
+        tbody.querySelectorAll('.payday-undo-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const pdId = e.currentTarget.getAttribute('data-id');
+            if (!pdId) return;
+            undoPayday(pdId);
+          });
+        });
+
+        renderHorizonChart(schedule);
+      }
+
+      function renderPlaybook() {
+        const grid = document.getElementById('playbook-cards-grid');
+        const badge = document.getElementById('playbook-compliance-badge');
+        if (!grid) return;
+
+        const verifiedCount = Object.values(state.playbookVerified).filter(Boolean).length;
+        if (badge) {
+          badge.textContent = `${verifiedCount} / 3 Verified`;
+        }
+
+        grid.innerHTML = PLAYBOOK_PROTOCOLS.map((p) => {
+          const isVerified = Boolean(state.playbookVerified[p.id]);
+          const dotColor = p.accent === 'cyan' ? 'bg-cyan-400' : p.accent === 'amber' ? 'bg-amber-400' : 'bg-emerald-400';
+
+          return `
+            <div class="bg-slate-900/70 p-5 rounded-2xl border ${isVerified ? 'border-emerald-500/40' : 'border-slate-800'} flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[11px] font-bold text-slate-400">PROTOCOL ${p.num}</span>
+                  <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+                </div>
+                <div class="font-display font-bold text-sm text-frost-100">
+                  ${escapeHtml(p.title)}
+                </div>
+                <p class="text-slate-400 leading-relaxed">
+                  ${escapeHtml(p.summary)}
+                </p>
+                <ul class="space-y-1.5 pt-2.5 border-t border-slate-800/80 text-slate-300">
+                  ${p.checks.map((c) => `
+                    <li class="flex items-start space-x-2">
+                      <span class="text-emerald-400 mt-0.5">&#10003;</span>
+                      <span>${escapeHtml(c)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <button type="button" class="playbook-verify-btn w-full py-2 px-3 rounded-xl text-xs font-semibold transition border ${
+                isVerified
+                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40'
+                  : 'bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-700'
+              }" data-id="${p.id}">
+                ${isVerified ? 'Verified & Active' : 'Mark Protocol Verified'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.playbook-verify-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.getAttribute('data-id');
+            if (!id) return;
+            state.playbookVerified[id] = !state.playbookVerified[id];
+            saveState();
+            sound.playCoin();
+            updateHUD();
+            renderPlaybook();
+            showToast(
+              state.playbookVerified[id] ? 'Air-Gap protocol verified.' : 'Protocol verification unchecked.',
+              state.playbookVerified[id] ? 'success' : 'info'
+            );
+          });
+        });
+      }
+
+      /* --- RETINA HTML5 CANVAS CHART ENGINE WITH COLOR-CODED NODES & CROSSHAIR --- */
+      let chartState = {
+        schedule: [],
+        points: [],
+        hoverIdx: -1
+      };
+
+      function renderHorizonChart(schedule) {
+        if (schedule) chartState.schedule = schedule;
+        const data = chartState.schedule;
+        const canvas = document.getElementById('horizon-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+        if (!data || data.length === 0) return;
+
+        const paddingLeft = 50;
+        const paddingRight = 22;
+        const paddingTop = 24;
+        const paddingBottom = 32;
+
+        const values = data.map((s) => s.netReserve);
+        const minVal = Math.min(0, ...values);
+        const maxVal = Math.max(28000, ...values);
+        const valSpan = Math.max(1, maxVal - minVal);
+
+        const plotW = w - paddingLeft - paddingRight;
+        const plotH = h - paddingTop - paddingBottom;
+        const yFor = (val) => h - paddingBottom - ((val - minVal) / valSpan) * plotH;
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px Outfit, sans-serif';
+        ctx.textAlign = 'left';
+
+        const gridSteps = 4;
+        for (let i = 0; i <= gridSteps; i++) {
+          const val = minVal + (valSpan / gridSteps) * i;
+          const y = yFor(val);
+          ctx.beginPath();
+          ctx.moveTo(paddingLeft, y);
+          ctx.lineTo(w - paddingRight, y);
+          ctx.stroke();
+          ctx.fillText('$' + (val / 1000).toFixed(0) + 'k', 8, y + 3);
+        }
+
+        const drawMilestoneLine = (target, label, strokeStyle) => {
+          if (target > maxVal || target < minVal) return;
+          const y = yFor(target);
+          ctx.save();
+          ctx.beginPath();
+          ctx.strokeStyle = strokeStyle;
+          ctx.setLineDash([4, 4]);
+          ctx.moveTo(paddingLeft, y);
+          ctx.lineTo(w - paddingRight, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = strokeStyle;
+          ctx.textAlign = 'right';
+          ctx.fillText(label, w - paddingRight - 4, y - 5);
+          ctx.restore();
+        };
+
+        drawMilestoneLine(4122, '3-Mo Ward ($4.1k)', 'rgba(251, 191, 36, 0.7)');
+        drawMilestoneLine(8244, '6-Mo Citadel ($8.2k)', 'rgba(52, 211, 153, 0.7)');
+        drawMilestoneLine(14244, 'Rome Fund ($14.2k)', 'rgba(129, 140, 248, 0.75)');
+        drawMilestoneLine(25000, 'Homestead ($25k)', 'rgba(245, 158, 11, 0.85)');
+
+        const points = data.map((s, idx) => ({
+          x: paddingLeft + (idx / Math.max(1, data.length - 1)) * plotW,
+          y: yFor(s.netReserve),
+          reserve: s.netReserve,
+          date: s.date,
+          source: s.source,
+          sourceLabel: s.sourceLabel,
+          grossInflow: s.grossInflow,
+          milestone: s.milestone,
+          isClaimed: s.isClaimed,
+          rowType: s.rowType
+        }));
+        chartState.points = points;
+
+        const zeroY = yFor(0);
+        const grad = ctx.createLinearGradient(0, paddingTop, 0, h - paddingBottom);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.3)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, zeroY);
+        points.forEach((p) => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(points[points.length - 1].x, zeroY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#38bdf8';
+        points.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+
+        if (chartState.hoverIdx >= 0 && chartState.hoverIdx < points.length) {
+          const hp = points[chartState.hoverIdx];
+          ctx.save();
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.38)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.moveTo(hp.x, paddingTop);
+          ctx.lineTo(hp.x, h - paddingBottom);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        const step = w < 540 ? 8 : 6;
+        points.forEach((p, idx) => {
+          if (idx === 0 || idx === points.length - 1 || idx % step === 0) {
+            const shortDate = p.date.replace(', 2026', '').replace(', 2027', '');
+            const clampedX = Math.min(w - paddingRight - 14, Math.max(paddingLeft + 14, p.x));
+            ctx.fillText(shortDate, clampedX, h - 10);
+          }
+        });
+        ctx.textAlign = 'left';
+
+        // Color-coded Nodes: Emerald for Deposited, Cyan for J1 SIFA, Indigo for J2 E2 Optics
+        points.forEach((p, idx) => {
+          const isHovered = idx === chartState.hoverIdx;
+          const nodeStroke = p.isClaimed
+            ? '#34d399'
+            : p.source === 'sifa'
+              ? '#22d3ee'
+              : p.source === 'e2'
+                ? '#818cf8'
+                : '#38bdf8';
+
+          if (isHovered) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.isClaimed ? 'rgba(52, 211, 153, 0.24)' : 'rgba(56, 189, 248, 0.24)';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          const radius = isHovered ? 5 : p.isClaimed ? 4 : 2.7;
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.isClaimed ? '#10b981' : '#060b13';
+          ctx.fill();
+          ctx.lineWidth = 1.9;
+          ctx.strokeStyle = nodeStroke;
+          ctx.stroke();
+        });
+      }
+
+      function bindCanvasInteractions() {
+        const canvas = document.getElementById('horizon-canvas');
+        const tooltip = document.getElementById('chart-tooltip');
+        const wrap = document.getElementById('horizon-chart-wrap');
+        if (!canvas || !tooltip) return;
+
+        const clearHover = () => {
+          if (chartState.hoverIdx !== -1) {
+            chartState.hoverIdx = -1;
+            renderHorizonChart();
+          }
+          tooltip.classList.add('hidden');
+        };
+
+        const handlePointer = (clientX) => {
+          if (!chartState.points.length) return;
+          const bounds = canvas.getBoundingClientRect();
+          const pointerX = clientX - bounds.left;
+
+          let closestIdx = -1;
+          let minDist = Infinity;
+          chartState.points.forEach((p, idx) => {
+            const dist = Math.abs(p.x - pointerX);
+            if (dist < minDist) {
+              minDist = dist;
+              closestIdx = idx;
+            }
+          });
+
+          if (closestIdx !== -1 && minDist < 36) {
+            const p = chartState.points[closestIdx];
+            if (chartState.hoverIdx !== closestIdx) {
+              chartState.hoverIdx = closestIdx;
+              renderHorizonChart();
+            }
+
+            const statusLabel = p.rowType === 'baseline'
+              ? 'Baseline'
+              : p.isClaimed
+                ? (p.rowType === 'rent' ? 'Paid' : 'Deposited')
+                : 'Projected';
+
+            const sourceLine = p.rowType === 'payday'
+              ? `<div class="text-[10px] font-mono ${p.source === 'sifa' ? 'text-cyan-300' : 'text-indigo-300'} mt-0.5">${escapeHtml(p.sourceLabel)} (+${formatCurrency(p.grossInflow)})</div>`
+              : '';
+
+            tooltip.innerHTML = `
+              <div class="font-bold text-frost-300 font-mono tabular-nums">${formatCurrency(p.reserve)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(p.date)} &middot; ${statusLabel}</div>
+              ${sourceLine}
+              <div class="text-[10px] text-emerald-400 font-semibold mt-0.5">${escapeHtml(p.milestone)}</div>
+            `;
+            tooltip.classList.remove('hidden');
+
+            const tipW = tooltip.offsetWidth || 180;
+            const tipH = tooltip.offsetHeight || 68;
+            const preferRight = p.x + 14 + tipW < bounds.width - 8;
+            const leftPos = preferRight
+              ? p.x + 14
+              : Math.max(8, p.x - tipW - 14);
+            const topPos = Math.min(bounds.height - tipH - 8, Math.max(8, p.y - tipH / 2));
+
+            tooltip.style.left = `${leftPos}px`;
+            tooltip.style.top = `${topPos}px`;
+          } else {
+            clearHover();
+          }
+        };
+
+        canvas.addEventListener('mousemove', (e) => handlePointer(e.clientX));
+        canvas.addEventListener('mouseleave', clearHover);
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length > 0) handlePointer(e.touches[0].clientX);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length > 0) handlePointer(e.touches[0].clientX);
+        }, { passive: true });
+        canvas.addEventListener('touchend', clearHover);
+        canvas.addEventListener('touchcancel', clearHover);
+
+        if (window.ResizeObserver && wrap) {
+          const ro = new ResizeObserver(() => renderHorizonChart());
+          ro.observe(wrap);
+        } else {
+          window.addEventListener('resize', () => renderHorizonChart());
+        }
+      }
+
+      /* --- ACCESSIBLE MODAL ENGINE --- */
+      let modalCloseTimer = null;
+      let activeModalSubmit = null;
+
+      function showModal(title, contentHtml, actionsHtml, onSubmit) {
+        const modal = document.getElementById('app-modal');
+        const titleEl = document.getElementById('modal-title');
+        const bodyEl = document.getElementById('modal-body');
+        const actionsEl = document.getElementById('modal-actions');
+        if (!modal || !titleEl || !bodyEl || !actionsEl) return;
+
+        if (modalCloseTimer) {
+          clearTimeout(modalCloseTimer);
+          modalCloseTimer = null;
+        }
+
+        activeModalSubmit = typeof onSubmit === 'function' ? onSubmit : null;
+        titleEl.textContent = title;
+        bodyEl.innerHTML = contentHtml;
+        actionsEl.innerHTML = actionsHtml;
+
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          modal.classList.remove('opacity-0');
+          const firstField = bodyEl.querySelector('input, select, textarea');
+          if (firstField) firstField.focus();
+        });
+      }
+
+      function hideModal() {
+        const modal = document.getElementById('app-modal');
+        if (!modal) return;
+        activeModalSubmit = null;
+        modal.classList.add('opacity-0');
+        if (modalCloseTimer) clearTimeout(modalCloseTimer);
+        modalCloseTimer = setTimeout(() => {
+          modal.classList.add('hidden');
+          modalCloseTimer = null;
+        }, 200);
+      }
+
+      /* --- CLOUD PERSISTENCE & HOSTING SETUP MODAL --- */
+      function openCloudSyncModal() {
+        const cfg = getEffectiveFirebaseConfig();
+        const isSignedIn = Boolean(cloud.user);
+        const isGoogleUser = isSignedIn && !cloud.user.isAnonymous && cloud.user.email;
+        const lastSyncStr = cloud.lastSyncedAt
+          ? cloud.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          : 'Not yet synced';
+        const savedCustomRaw = safeStorage.get(CUSTOM_FIREBASE_CFG_KEY) || '';
+
+        showModal(
+          'Online Cloud Persistence & Hosting Sync',
+          `
+            <div class="space-y-4 text-xs">
+              <div class="bg-slate-900/90 rounded-xl p-3.5 border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Sync Mode:</span>
+                  <span class="font-mono font-semibold ${isSignedIn ? 'text-emerald-300' : 'text-amber-300'}">
+                    ${isSignedIn ? (isGoogleUser ? 'Google Cloud Synced' : 'Cloud Session Active') : 'Local Storage Only'}
+                  </span>
+                </div>
+                ${isSignedIn ? `
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Identity:</span>
+                    <span class="font-mono text-slate-200 break-all text-right">${escapeHtml(cloud.user.email || cloud.user.uid)}</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Last Synced:</span>
+                    <span class="font-mono text-slate-300">${escapeHtml(lastSyncStr)}</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${cfg ? `
+                <div class="flex flex-wrap gap-2">
+                  ${!isGoogleUser ? `
+                    <button type="button" id="btn-cloud-google-signin" class="px-3.5 py-2 rounded-xl bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold transition">
+                      Sign In with Google (Cross-Device)
+                    </button>
+                  ` : ''}
+                  <button type="button" id="btn-cloud-force-sync" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 font-semibold transition">
+                    Sync Now
+                  </button>
+                  ${isSignedIn ? `
+                    <button type="button" id="btn-cloud-signout" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold transition">
+                      Sign Out
+                    </button>
+                  ` : ''}
+                </div>
+              ` : `
+                <p class="text-slate-300 leading-relaxed">
+                  Your state always saves automatically to this device's <code class="text-frost-300">localStorage</code>. To persist and sync your progress online across devices when hosting this file (GitHub Pages, Netlify, Vercel, Cloudflare), paste your Firebase Web Config JSON below:
+                </p>
+              `}
+
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="custom-firebase-json" class="text-slate-300 font-semibold">Firebase Web Config JSON</label>
+                  ${savedCustomRaw ? `<button type="button" id="btn-clear-firebase-cfg" class="text-[11px] text-rose-400 hover:underline">Remove Config</button>` : ''}
+                </div>
+                <textarea id="custom-firebase-json" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-mono text-[11px] focus:border-frost-400 focus:outline-none">${escapeHtml(savedCustomRaw)}</textarea>
+                <p class="text-[11px] text-slate-400">
+                  Enable <strong>Cloud Firestore</strong> and <strong>Anonymous / Google Auth</strong> in your Firebase Console, and add your hosted domain to Authorized Domains.
+                </p>
+              </div>
+            </div>
+          `,
+          `
+            <button type="button" id="cancel-cloud-modal" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">Close</button>
+            <button type="submit" class="px-4 py-1.5 bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold rounded-lg text-xs transition">Save &amp; Connect</button>
+          `,
+          async () => {
+            const textarea = document.getElementById('custom-firebase-json');
+            const rawText = textarea ? textarea.value.trim() : '';
+            if (!rawText) {
+              hideModal();
+              return;
+            }
+            try {
+              const parsed = JSON.parse(rawText);
+              if (!parsed.apiKey || !parsed.projectId) {
+                showToast('Config JSON must include "apiKey" and "projectId".', 'error');
+                return;
+              }
+              safeStorage.set(CUSTOM_FIREBASE_CFG_KEY, JSON.stringify(parsed));
+              hideModal();
+              showToast('Firebase config saved. Connecting...', 'info');
+              await initFirebaseCloud();
+            } catch (_) {
+              showToast('Invalid JSON format. Paste your Firebase firebaseConfig JSON.', 'error');
+            }
+          }
+        );
+
+        const cancelBtn = document.getElementById('cancel-cloud-modal');
+        if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+
+        const googleBtn = document.getElementById('btn-cloud-google-signin');
+        if (googleBtn && cloud.auth) {
+          googleBtn.addEventListener('click', async () => {
+            try {
+              const provider = new GoogleAuthProvider();
+              await signInWithPopup(cloud.auth, provider);
+              hideModal();
+              showToast('Signed in with Google! Cross-device sync active.', 'success');
+            } catch (err) {
+              console.error('Google sign-in error:', err);
+              showToast('Google Sign-In blocked or domain not authorized in Firebase.', 'error');
+            }
+          });
+        }
+
+        const forceSyncBtn = document.getElementById('btn-cloud-force-sync');
+        if (forceSyncBtn) {
+          forceSyncBtn.addEventListener('click', async () => {
+            await pushStateToCloud(true);
+            hideModal();
+            showToast('Cloud state synchronized.', 'success');
+          });
+        }
+
+        const signOutBtn = document.getElementById('btn-cloud-signout');
+        if (signOutBtn && cloud.auth) {
+          signOutBtn.addEventListener('click', async () => {
+            try {
+              await signOut(cloud.auth);
+              hideModal();
+              showToast('Signed out of cloud session (local save remains active).', 'info');
+            } catch (_) {
+              hideModal();
+            }
+          });
+        }
+
+        const clearCfgBtn = document.getElementById('btn-clear-firebase-cfg');
+        if (clearCfgBtn) {
+          clearCfgBtn.addEventListener('click', () => {
+            safeStorage.remove(CUSTOM_FIREBASE_CFG_KEY);
+            setCloudStatusUI('local', 'Local Only');
+            hideModal();
+            showToast('Custom Firebase configuration removed.', 'warn');
+          });
+        }
+      }
+
+      /* --- SHARED MODALS (Edit Balances & Paydown Slay) --- */
+      function openEditBalancesModal(focusFieldId) {
+        let pendingAmt = round2(state.accounts.pendingCreditCard);
+
+        showModal(
+          'Edit SECU & Credit Balances',
+          `
+            <div class="space-y-3 font-sans text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="edit-bal-dist" class="block text-slate-400 mb-1">Distributions ($):</label>
+                  <input type="number" min="0" step="0.01" id="edit-bal-dist" value="${state.accounts.distributions}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                </div>
+                <div>
+                  <label for="edit-bal-mm" class="block text-slate-400 mb-1">Money Market ($):</label>
+                  <input type="number" min="0" step="0.01" id="edit-bal-mm" value="${state.accounts.moneyMarket}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                </div>
+                <div>
+                  <label for="edit-bal-sav" class="block text-slate-400 mb-1">Savings ($):</label>
+                  <input type="number" min="0" step="0.01" id="edit-bal-sav" value="${state.accounts.savings}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="edit-bal-cc" class="block text-rose-300">SECU Credit Card ($):</label>
+                  <span id="modal-pending-status" class="text-[11px] font-mono text-slate-400">Pending: ${formatCurrency(pendingAmt)}</span>
+                </div>
+                <input type="number" min="0" step="0.01" id="edit-bal-cc" value="${state.accounts.creditCard}" class="w-full bg-slate-900 border border-rose-500/40 rounded-lg p-2 text-white font-mono focus:border-rose-400 focus:outline-none">
+
+                ${pendingAmt > 0 ? `
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" id="btn-merge-pending" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-[11px] font-mono transition">
+                      + Merge ${formatCurrency(pendingAmt)} Pending
+                    </button>
+                    <button type="button" id="btn-clear-pending" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-mono transition">
+                      Clear ${formatCurrency(pendingAmt)} Pending
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <p class="text-[11px] text-slate-400 pt-1">
+                Live-synced quests (Debt Slayer, 3-Month Ward, 6-Month Citadel) update automatically when saved.
+              </p>
+            </div>
+          `,
+          `
+            <button type="button" id="cancel-balance-edit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold rounded-lg text-xs transition">Save Balances</button>
+          `,
+          () => {
+            const prevXP = calculateTotalXP();
+            const distVal = parseFloat(document.getElementById('edit-bal-dist')?.value || '');
+            const mmVal = parseFloat(document.getElementById('edit-bal-mm')?.value || '');
+            const savVal = parseFloat(document.getElementById('edit-bal-sav')?.value || '');
+            const ccVal = parseFloat(document.getElementById('edit-bal-cc')?.value || '');
+
+            state.accounts.distributions = isNaN(distVal) ? 0 : Math.max(0, round2(distVal));
+            state.accounts.moneyMarket = isNaN(mmVal) ? 0 : Math.max(0, round2(mmVal));
+            state.accounts.savings = isNaN(savVal) ? 0 : Math.max(0, round2(savVal));
+            state.accounts.creditCard = isNaN(ccVal) ? 0 : Math.max(0, round2(ccVal));
+            state.accounts.pendingCreditCard = pendingAmt;
+
+            syncLiveQuests();
+            saveState();
+            hideModal();
+            refreshAll();
+
+            if (!checkRankProgression(prevXP, 'Your SECU balances elevated your Vanguard rank!')) {
+              sound.playCoin();
+              showToast('SECU balances and live quests updated.', 'success');
+            }
+          }
+        );
+
+        const cancelBtn = document.getElementById('cancel-balance-edit');
+        if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+
+        const mergeBtn = document.getElementById('btn-merge-pending');
+        const clearBtn = document.getElementById('btn-clear-pending');
+        if (mergeBtn) {
+          mergeBtn.addEventListener('click', () => {
+            if (pendingAmt <= 0) return;
+            const ccInput = document.getElementById('edit-bal-cc');
+            const currentCc = Math.max(0, parseFloat(ccInput ? ccInput.value : '') || 0);
+            if (ccInput) ccInput.value = round2(currentCc + pendingAmt).toFixed(2);
+            pendingAmt = 0;
+            const statusLabel = document.getElementById('modal-pending-status');
+            if (statusLabel) statusLabel.textContent = 'Pending: $0.00 (Merged)';
+            mergeBtn.classList.add('opacity-40', 'pointer-events-none');
+            if (clearBtn) clearBtn.classList.add('opacity-40', 'pointer-events-none');
+            sound.playCoin();
+          });
+        }
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            pendingAmt = 0;
+            const statusLabel = document.getElementById('modal-pending-status');
+            if (statusLabel) statusLabel.textContent = 'Pending: $0.00 (Cleared)';
+            clearBtn.classList.add('opacity-40', 'pointer-events-none');
+            if (mergeBtn) mergeBtn.classList.add('opacity-40', 'pointer-events-none');
+            sound.playCoin();
+          });
+        }
+
+        if (focusFieldId) {
+          requestAnimationFrame(() => {
+            const targetEl = document.getElementById(focusFieldId);
+            if (targetEl) targetEl.focus();
+          });
+        }
+      }
+
+      function openDebtPaydownModal() {
+        showModal(
+          'Slay SECU Credit Card Debt',
+          `
+            <div class="space-y-3 text-xs">
+              <p class="text-slate-300">
+                Current balance: <strong class="text-rose-400 font-mono tabular-nums">${formatCurrency(state.accounts.creditCard)}</strong>.
+                Apply a payment below to update your debt ledger and Quest 1 progress.
+              </p>
+              <div>
+                <label for="debt-paydown-input" class="block text-slate-400 mb-1">Apply Payment ($):</label>
+                <input type="number" min="0.01" max="${Math.max(0.01, state.accounts.creditCard)}" step="0.01" id="debt-paydown-input" value="${state.accounts.creditCard}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-rose-400 focus:outline-none">
+              </div>
+              <div>
+                <label for="debt-paydown-source" class="block text-slate-400 mb-1">Funding Account:</label>
+                <select id="debt-paydown-source" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200 focus:border-frost-400 focus:outline-none">
+                  <option value="none">Debt balance only (already deducted externally)</option>
+                  <option value="distributions">Deduct from SECU Distributions (${formatCurrency(state.accounts.distributions)})</option>
+                  <option value="moneyMarket">Deduct from SECU Money Market (${formatCurrency(state.accounts.moneyMarket)})</option>
+                  <option value="savings">Deduct from SECU Savings (${formatCurrency(state.accounts.savings)})</option>
+                </select>
+              </div>
+            </div>
+          `,
+          `
+            <button type="button" id="cancel-debt-slay" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 bg-rose-500 hover:bg-rose-400 text-white font-bold rounded-lg text-xs transition">Execute Payoff</button>
+          `,
+          () => {
+            const inputEl = document.getElementById('debt-paydown-input');
+            const sourceEl = document.getElementById('debt-paydown-source');
+            const rawVal = parseFloat(inputEl ? inputEl.value : '');
+            const payment = Math.min(state.accounts.creditCard, Math.max(0, isNaN(rawVal) ? 0 : round2(rawVal)));
+
+            if (payment <= 0) {
+              showToast('Enter a positive payment amount.', 'warn');
+              return;
+            }
+
+            const prevXP = calculateTotalXP();
+            const source = sourceEl ? sourceEl.value : 'none';
+            if (source === 'distributions') {
+              state.accounts.distributions = Math.max(0, round2(state.accounts.distributions - payment));
+            } else if (source === 'moneyMarket') {
+              state.accounts.moneyMarket = Math.max(0, round2(state.accounts.moneyMarket - payment));
+            } else if (source === 'savings') {
+              state.accounts.savings = Math.max(0, round2(state.accounts.savings - payment));
+            }
+
+            state.accounts.creditCard = Math.max(0, round2(state.accounts.creditCard - payment));
+            syncLiveQuests();
+            saveState();
+            hideModal();
+            refreshAll();
+
+            const leveledUp = checkRankProgression(
+              prevXP,
+              `You struck ${formatCurrency(payment)} off the SECU Usurer and unlocked a new Vanguard rank!`
+            );
+            if (!leveledUp) {
+              if (state.accounts.creditCard === 0) {
+                sound.playVictory();
+                showToast('SECU Credit Card 100% SLAYED! Zero interest forever.', 'success');
+              } else {
+                sound.playCoin();
+                showToast(`Applied ${formatCurrency(payment)} debt paydown.`, 'success');
+              }
+            }
+          }
+        );
+
+        const cancelBtn = document.getElementById('cancel-debt-slay');
+        if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+      }
+
+      /* --- QUEST EVENT LISTENERS --- */
+      function attachQuestEvents() {
+        document.querySelectorAll('.quest-sync-cc-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.accounts.creditCard <= 0) openEditBalancesModal('edit-bal-cc');
+            else openDebtPaydownModal();
+          });
+        });
+
+        document.querySelectorAll('.quest-sync-mm-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openEditBalancesModal('edit-bal-mm'));
+        });
+
+        document.querySelectorAll('.quest-toggle-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.getAttribute('data-id');
+            const quest = state.quests.find((q) => q.id === id);
+            if (!quest || quest.syncSource) return;
+
+            const prevXP = calculateTotalXP();
+            quest.completed = !quest.completed;
+            if (quest.completed) {
+              quest.prevCurrent = quest.current;
+              quest.current = quest.target;
+            } else {
+              const restored = quest.prevCurrent !== undefined && quest.prevCurrent < quest.target ? quest.prevCurrent : 0;
+              quest.current = round2(restored);
+              delete quest.prevCurrent;
+            }
+
+            saveState();
+            updateHUD();
+            renderQuests();
+
+            if (quest.completed) {
+              const leveledUp = checkRankProgression(
+                prevXP,
+                `Quest "${quest.title}" completed (+${quest.xp} XP)! Your disciplined financial fortress expanded.`
+              );
+              if (!leveledUp) {
+                sound.playVictory();
+                showToast(`Quest completed: ${quest.title} (+${quest.xp} XP)`, 'success');
+              }
+            } else {
+              sound.playCoin();
+              showToast(`Quest reopened: ${quest.title}`, 'info');
+            }
+          });
+        });
+
+        document.querySelectorAll('.quest-adjust-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.getAttribute('data-id');
+            const quest = state.quests.find((q) => q.id === id);
+            if (!quest || quest.syncSource) return;
+
+            showModal(
+              `Edit: ${quest.title}`,
+              `
+                <div class="space-y-3 font-sans text-xs">
+                  <div>
+                    <label for="edit-q-target" class="block text-slate-400 mb-1">Target Amount ($):</label>
+                    <input type="number" min="1" step="0.01" id="edit-q-target" value="${quest.target}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                  </div>
+                  <div>
+                    <label for="edit-q-current" class="block text-slate-400 mb-1">Current Funded ($):</label>
+                    <input type="number" min="0" step="0.01" id="edit-q-current" value="${quest.current}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                  </div>
+                  <div>
+                    <label for="edit-q-due" class="block text-slate-400 mb-1">Target Due Date:</label>
+                    <input type="text" id="edit-q-due" value="${escapeHtml(quest.dueDate)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:border-frost-400 focus:outline-none">
+                  </div>
+                </div>
+              `,
+              `
+                <button type="button" id="cancel-quest-edit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">Cancel</button>
+                <button type="submit" class="px-4 py-1.5 bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold rounded-lg text-xs transition">Save Changes</button>
+              `,
+              () => {
+                const prevXP = calculateTotalXP();
+                const targetInput = document.getElementById('edit-q-target');
+                const currentInput = document.getElementById('edit-q-current');
+                const dueInput = document.getElementById('edit-q-due');
+
+                const newTarget = parseFloat(targetInput ? targetInput.value : '');
+                const newCurrent = parseFloat(currentInput ? currentInput.value : '');
+
+                quest.target = isNaN(newTarget) || newTarget <= 0 ? quest.target : round2(newTarget);
+                quest.current = isNaN(newCurrent) ? 0 : Math.max(0, round2(newCurrent));
+                if (dueInput && dueInput.value.trim()) quest.dueDate = dueInput.value.trim();
+                quest.completed = quest.current >= quest.target;
+
+                saveState();
+                hideModal();
+                updateHUD();
+                renderQuests();
+
+                if (!checkRankProgression(prevXP, `Funding "${quest.title}" propelled you to a new rank!`)) {
+                  sound.playCoin();
+                  showToast(`Updated "${quest.title}" progress.`, 'success');
+                }
+              }
+            );
+
+            const cancelBtn = document.getElementById('cancel-quest-edit');
+            if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+          });
+        });
+
+        document.querySelectorAll('.quest-delete-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.getAttribute('data-id');
+            const quest = state.quests.find((q) => q.id === id);
+            if (!quest) return;
+
+            showModal(
+              'Delete Custom Quest?',
+              `<p class="text-xs text-slate-300">Remove <strong class="text-white">${escapeHtml(quest.title)}</strong> from your Vanguard Quest Log?</p>`,
+              `
+                <button type="button" id="cancel-quest-del" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">Cancel</button>
+                <button type="submit" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg text-xs transition">Delete</button>
+              `,
+              () => {
+                state.quests = state.quests.filter((q) => q.id !== id);
+                saveState();
+                hideModal();
+                updateHUD();
+                renderQuests();
+                showToast(`Deleted custom quest: ${quest.title}`, 'warn');
+              }
+            );
+
+            const cancelBtn = document.getElementById('cancel-quest-del');
+            if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+          });
+        });
+      }
+
+      /* --- TOP-LEVEL CONTROLS WIRING --- */
+      function bindGlobalControls() {
+        const modal = document.getElementById('app-modal');
+        const modalCloseX = document.getElementById('modal-close-x');
+        const modalForm = document.getElementById('modal-form');
+
+        if (modalCloseX) modalCloseX.addEventListener('click', hideModal);
+        if (modal) {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) hideModal();
+          });
+        }
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+            hideModal();
+          }
+        });
+        if (modalForm) {
+          modalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (activeModalSubmit) activeModalSubmit();
+          });
+        }
+
+        // Workspace Tab Buttons
+        document.querySelectorAll('.workspace-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const tabId = e.currentTarget.getAttribute('data-tab') || 'overview';
+            setActiveTab(tabId);
+          });
+        });
+
+        const switchLedgerBtn = document.getElementById('switch-to-ledger-btn');
+        if (switchLedgerBtn) {
+          switchLedgerBtn.addEventListener('click', () => setActiveTab('ledger'));
+        }
+
+        // Ledger Filter Buttons
+        document.querySelectorAll('.ledger-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            state.ledgerFilter = e.currentTarget.getAttribute('data-filter') || 'all';
+            saveState();
+            renderHorizonLedger(generatePaycheckHorizon());
+          });
+        });
+
+        // Cloud Setup & Sync Now
+        const cloudSetupBtn = document.getElementById('cloud-setup-btn');
+        if (cloudSetupBtn) cloudSetupBtn.addEventListener('click', openCloudSyncModal);
+
+        const cloudSyncNowBtn = document.getElementById('cloud-sync-now-btn');
+        if (cloudSyncNowBtn) {
+          cloudSyncNowBtn.addEventListener('click', async () => {
+            await pushStateToCloud(true);
+            showToast('Cloud state synchronized.', 'success');
+          });
+        }
+
+        // Edit Balances, Rent Toggle & Debt Slay
+        const editBalancesBtn = document.getElementById('edit-balances-btn');
+        if (editBalancesBtn) editBalancesBtn.addEventListener('click', () => openEditBalancesModal());
+
+        const hudRentBtn = document.getElementById('hud-rent-toggle-btn');
+        if (hudRentBtn) {
+          hudRentBtn.addEventListener('click', () => toggleDec1Rent(!state.dec1RentPaid));
+        }
+
+        const quickSlayBtn = document.getElementById('quick-slay-btn');
+        if (quickSlayBtn) quickSlayBtn.addEventListener('click', openDebtPaydownModal);
+
+        // + Claim Next Payday
+        const claimNextBtn = document.getElementById('claim-next-payday-btn');
+        if (claimNextBtn) {
+          claimNextBtn.addEventListener('click', () => {
+            const nextPd = PAYDAY_LIST.find((pd) => !state.claimedPaydays[pd.id]);
+            if (!nextPd) {
+              showToast('All 32 staggered paydays through Jul 16, 2027 are already deposited.', 'info');
+              return;
+            }
+            delete state.skippedAutoPaydays[nextPd.id];
+            depositPayday(nextPd.id, false);
+            refreshAll();
+          });
+        }
+
+        // Auto-Pilot Date Sync
+        const autoPilotToggle = document.getElementById('autopilot-toggle');
+        if (autoPilotToggle) {
+          autoPilotToggle.addEventListener('change', (e) => {
+            state.autoPilotSync = Boolean(e.target.checked);
+            if (state.autoPilotSync) {
+              state.skippedAutoPaydays = {};
+            }
+            saveState();
+            runAutoPilotSync();
+            refreshAll();
+          });
+        }
+
+        // SIFA Scenario Dropdown
+        const sifaToggle = document.getElementById('sifa-toggle');
+        if (sifaToggle) {
+          sifaToggle.addEventListener('change', (e) => {
+            state.sifaScenario = e.target.value;
+            saveState();
+            sound.playCoin();
+            refreshAll();
+          });
+        }
+
+        // Monthly Cost Adjustment Slider
+        const expSlider = document.getElementById('expense-modifier');
+        const expLabel = document.getElementById('expense-modifier-val');
+        if (expSlider) {
+          expSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10) || 0;
+            state.expenseModifier = val;
+            if (expLabel) expLabel.textContent = (val > 0 ? '+' : '') + '$' + val;
+            saveState();
+            refreshAll();
+          });
+        }
+
+        // Quest Filter Pills
+        document.querySelectorAll('.quest-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            state.questFilter = e.currentTarget.getAttribute('data-filter') || 'all';
+            saveState();
+            renderQuests();
+          });
+        });
+
+        // Custom Goal Creator Modal
+        const addQuestBtn = document.getElementById('add-quest-custom-btn');
+        if (addQuestBtn) {
+          addQuestBtn.addEventListener('click', () => {
+            showModal(
+              'Create New Financial Quest',
+              `
+                <div class="space-y-3 font-sans text-xs">
+                  <div>
+                    <label for="custom-q-title" class="block text-slate-400 mb-1">Quest Title:</label>
+                    <input type="text" required id="custom-q-title" placeholder="e.g. Starlink Rural Internet Setup" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:border-frost-400 focus:outline-none">
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="custom-q-target" class="block text-slate-400 mb-1">Target Capital ($):</label>
+                      <input type="number" min="1" step="0.01" id="custom-q-target" placeholder="599.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                    </div>
+                    <div>
+                      <label for="custom-q-date" class="block text-slate-400 mb-1">Target Due Date:</label>
+                      <input type="text" id="custom-q-date" placeholder="Summer 2027" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:border-frost-400 focus:outline-none">
+                    </div>
+                  </div>
+                  <div>
+                    <label for="custom-q-desc" class="block text-slate-400 mb-1">Notes / Scope (optional):</label>
+                    <input type="text" id="custom-q-desc" placeholder="Autonomous financial objective." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:border-frost-400 focus:outline-none">
+                  </div>
+                </div>
+              `,
+              `
+                <button type="button" id="cancel-custom-quest" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">Cancel</button>
+                <button type="submit" class="px-4 py-1.5 bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold rounded-lg text-xs transition">Inscribe Quest</button>
+              `,
+              () => {
+                const titleInput = document.getElementById('custom-q-title');
+                const targetInput = document.getElementById('custom-q-target');
+                const dateInput = document.getElementById('custom-q-date');
+                const descInput = document.getElementById('custom-q-desc');
+
+                const title = (titleInput ? titleInput.value.trim() : '') || 'Custom Nomad Objective';
+                const parsedTarget = parseFloat(targetInput ? targetInput.value : '');
+                const target = !isNaN(parsedTarget) && parsedTarget > 0 ? round2(parsedTarget) : 500.00;
+                const dueDate = (dateInput ? dateInput.value.trim() : '') || '2027';
+                const description = (descInput ? descInput.value.trim() : '') || 'Autonomous financial objective established by the Nomad operator.';
+
+                state.quests.push({
+                  id: 'custom_' + Date.now(),
+                  title,
+                  type: 'side',
+                  category: 'Nomad Venture',
+                  target,
+                  current: 0,
+                  completed: false,
+                  dueDate,
+                  xp: 250,
+                  description
+                });
+
+                if (state.questFilter === 'completed') state.questFilter = 'all';
+                saveState();
+                sound.playCoin();
+                hideModal();
+                updateHUD();
+                renderQuests();
+                showToast(`Inscribed quest: ${title}`, 'success');
+              }
+            );
+
+            const cancelBtn = document.getElementById('cancel-custom-quest');
+            if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+          });
+        }
+
+        // Export & Import JSON Backup
+        const exportBtn = document.getElementById('export-data-btn');
+        if (exportBtn) {
+          exportBtn.addEventListener('click', () => {
+            try {
+              const payload = JSON.stringify(state, null, 2);
+              const blob = new Blob([payload], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              const stamp = new Date().toISOString().slice(0, 10);
+              a.href = url;
+              a.download = `nomad-quest-backup-${stamp}.json`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+              sound.playCoin();
+              showToast('Backup JSON exported.', 'success');
+            } catch (_) {
+              showToast('Could not export backup file.', 'error');
+            }
+          });
+        }
+
+        const importBtn = document.getElementById('import-data-btn');
+        const importInput = document.getElementById('import-file-input');
+        if (importBtn && importInput) {
+          importBtn.addEventListener('click', () => importInput.click());
+          importInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result || ''));
+                if (!parsed || !parsed.accounts || !Array.isArray(parsed.quests)) {
+                  throw new Error('Invalid format');
+                }
+                state = normalizeState(parsed);
+                syncLiveQuests();
+                saveState();
+                syncControlsWithState();
+                refreshAll();
+                sound.playVictory();
+                showToast('Backup JSON imported successfully.', 'success');
+              } catch (_) {
+                showToast('Invalid backup file. Expected Nomad Quest JSON.', 'error');
+              } finally {
+                importInput.value = '';
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+
+        // Sound Toggle
+        const soundBtn = document.getElementById('sound-toggle-btn');
+        if (soundBtn) {
+          soundBtn.addEventListener('click', () => {
+            sound.enabled = !sound.enabled;
+            state.soundEnabled = sound.enabled;
+            saveState();
+            updateSoundIcon();
+            if (sound.enabled) sound.playCoin();
+            showToast(sound.enabled ? '8-bit audio enabled.' : 'Audio muted.', 'info');
+          });
+        }
+
+        // Reset Simulation Data Modal
+        const resetBtn = document.getElementById('reset-defaults-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            showModal(
+              'Reset Simulation State?',
+              `<div class="space-y-3 text-xs text-slate-300">
+                 <p>This resets all quests, staggered payday deposits, Dec 1 rent, and SECU balances back to your November 29, 2026 baseline ($1,659.98 liquid cash, $2,849.10 credit card balance).</p>
+                 <label for="reset-keep-autopilot" class="flex items-center space-x-2 text-slate-400 cursor-pointer select-none">
+                   <input type="checkbox" id="reset-keep-autopilot" class="w-4 h-4 accent-frost-400 rounded">
+                   <span>Re-credit elapsed paydays immediately via Auto-Pilot</span>
+                 </label>
+               </div>`,
+              `
+                <button type="button" id="cancel-reset-action" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">Cancel</button>
+                <button type="submit" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg text-xs transition">Confirm Reset</button>
+              `,
+              () => {
+                const keepAuto = Boolean(document.getElementById('reset-keep-autopilot')?.checked);
+                const currentTab = state.activeTab;
+                safeStorage.remove(STORAGE_KEY);
+                LEGACY_KEYS.forEach((k) => safeStorage.remove(k));
+                state = cloneDefaultState();
+                state.autoPilotSync = keepAuto;
+                state.activeTab = currentTab;
+                syncLiveQuests();
+                saveState();
+                syncControlsWithState();
+                runAutoPilotSync();
+                hideModal();
+                refreshAll();
+                showToast(
+                  keepAuto
+                    ? 'Reset complete & Auto-Pilot synced.'
+                    : 'Reset to Nov 29 baseline (Auto-Pilot paused).',
+                  'warn'
+                );
+              }
+            );
+
+            const cancelBtn = document.getElementById('cancel-reset-action');
+            if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+          });
+        }
+      }
+
+      function updateSoundIcon() {
+        const iconOn = document.getElementById('sound-icon-on');
+        const iconOff = document.getElementById('sound-icon-off');
+        if (iconOn) iconOn.classList.toggle('hidden', !sound.enabled);
+        if (iconOff) iconOff.classList.toggle('hidden', sound.enabled);
+      }
+
+      function syncControlsWithState() {
+        sound.enabled = state.soundEnabled !== undefined ? state.soundEnabled : true;
+        updateSoundIcon();
+
+        const autoPilotToggle = document.getElementById('autopilot-toggle');
+        if (autoPilotToggle) autoPilotToggle.checked = Boolean(state.autoPilotSync);
+
+        const sifaToggle = document.getElementById('sifa-toggle');
+        if (sifaToggle && state.sifaScenario) sifaToggle.value = state.sifaScenario;
+
+        const expSlider = document.getElementById('expense-modifier');
+        const expLabel = document.getElementById('expense-modifier-val');
+        const modVal = state.expenseModifier || 0;
+        if (expSlider) expSlider.value = modVal;
+        if (expLabel) expLabel.textContent = (modVal > 0 ? '+' : '') + '$' + modVal;
+
+        setActiveTab(state.activeTab || 'overview');
+      }
+
+      function refreshAll() {
+        syncLiveQuests();
+        const schedule = generatePaycheckHorizon();
+        updateHUD(schedule);
+        renderMilestoneStepper(schedule);
+        renderUpcomingPreview(schedule);
+        renderHorizonLedger(schedule);
+        renderQuests();
+        renderPlaybook();
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindGlobalControls();
+        bindCanvasInteractions();
+        syncControlsWithState();
+        runAutoPilotSync();
+        refreshAll();
+        initFirebaseCloud();
+      });
+    })();
+  </script>
+</body>
+</html>
