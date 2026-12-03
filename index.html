@@ -250,7 +250,7 @@
           </div>
         </div>
         <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-800/80 relative z-10">
-          <p class="text-xs font-mono text-rose-300/90" id="hud-debt-target">Slay ETA: Dec 25, 2026</p>
+          <p class="text-xs font-mono text-rose-300/90" id="hud-debt-target">Slay ETA: Dec 31, 2026</p>
           <button type="button" id="quick-slay-btn" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 px-2.5 py-1 rounded-lg transition font-semibold">
             Paydown Slay
           </button>
@@ -286,17 +286,17 @@
             <span>Monthly Net Velocity</span>
             <span class="text-xs text-emerald-400 font-mono" id="hud-surplus-badge">Surplus</span>
           </div>
-          <div class="text-2xl lg:text-3xl font-bold font-mono tabular-nums text-emerald-300 tracking-tight" id="hud-surplus">+$3,929.84</div>
+          <div class="text-2xl lg:text-3xl font-bold font-mono tabular-nums text-emerald-300 tracking-tight" id="hud-surplus">+$3,931.20</div>
           <p class="text-[11px] text-slate-400 mt-1.5 font-mono tabular-nums" id="hud-savings-rate">66.9% savings velocity</p>
         </div>
         <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-          <span>Living Burn: <span class="text-slate-200 font-mono tabular-nums" id="hud-living-burn">$1,942.85/mo</span></span>
+          <span>Living Burn: <span class="text-slate-200 font-mono tabular-nums" id="hud-living-burn">$1,941.49/mo</span></span>
         </div>
       </div>
 
     </section>
 
-    <!-- ================= 4-TAB WORKSPACE NAVIGATION ================= -->
+    <!-- ================= 3-TAB WORKSPACE NAVIGATION ================= -->
     <nav aria-label="Command Center Tabs" class="frost-glass rounded-2xl p-1.5 border border-frost-500/20 flex flex-wrap sm:inline-flex gap-1.5">
       <button type="button" class="workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2" data-tab="overview">
         <span>Overview &amp; Forecast</span>
@@ -308,10 +308,6 @@
       <button type="button" class="workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2" data-tab="quests">
         <span>Quest Log</span>
         <span id="tab-badge-quests" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">0/7</span>
-      </button>
-      <button type="button" class="workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2" data-tab="playbook">
-        <span>Air-Gap Playbook</span>
-        <span id="tab-badge-playbook" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">0/3</span>
       </button>
     </nav>
 
@@ -377,7 +373,7 @@
           <span class="flex items-center space-x-1.5"><span class="w-3 h-0.5 bg-frost-400 inline-block"></span><span>Liquid Reserve</span></span>
           <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span><span>Deposited / Paid</span></span>
           <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span><span>J1 &middot; SIFA ($1,110.47)</span></span>
-          <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block"></span><span>J2 &middot; E2 Optics ($1,600)</span></span>
+          <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block"></span><span>J2 &middot; E2 Optics ($1,600 / $1,440 1st)</span></span>
           <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span><span>3-Mo Ward ($4,122)</span></span>
           <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span><span>6-Mo Citadel ($8,244)</span></span>
           <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span><span>Homestead ($25,000)</span></span>
@@ -484,30 +480,6 @@
       <!-- Quest Cards Grid -->
       <div id="quest-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <!-- Rendered via JS -->
-      </div>
-    </section>
-
-    <!-- ================= TAB 4: AIR-GAP PLAYBOOK ================= -->
-    <section id="tab-panel-playbook" class="hidden space-y-4">
-      <div class="frost-glass rounded-3xl p-6 border border-frost-500/25 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-          <div class="flex items-center space-x-3">
-            <div class="p-2.5 bg-frost-500/10 text-frost-300 rounded-xl border border-frost-500/30">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-              </svg>
-            </div>
-            <div>
-              <h2 class="font-display font-bold text-base tracking-wide text-white uppercase">The Operational Air-Gap Protocols</h2>
-              <p class="text-xs text-slate-400">Rules of Engagement &amp; Readiness Checklist: Safeguarding the Dual W-2 Extraction Sprint</p>
-            </div>
-          </div>
-          <span id="playbook-compliance-badge" class="text-xs px-3 py-1 bg-slate-900 text-emerald-300 rounded-full border border-emerald-500/30 font-mono">0 / 3 Verified</span>
-        </div>
-
-        <div id="playbook-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <!-- Rendered dynamically via JS -->
-        </div>
       </div>
     </section>
 
@@ -688,6 +660,7 @@
 
       const SIFA_BIWEEKLY = 1110.47;
       const E2_BIWEEKLY = 1600.00;
+      const E2_OPENING_PRORATED = 1440.00; // 9 of 10 workdays (Mon 11/30 - Fri 12/11)
       const DEC1_RENT_AMOUNT = 695.00;
       const CC_APR = 0.1375;
 
@@ -695,7 +668,7 @@
       // E2 Optics (J2) on alternating Fridays/Thu Dec 31 starting Dec 18, 2026.
       const PAYDAY_LIST = [
         { id: 'sifa_2026_12_11', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2026-12-11', label: 'Dec 11, 2026', gross: SIFA_BIWEEKLY },
-        { id: 'e2_2026_12_18',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2026-12-18', label: 'Dec 18, 2026', gross: E2_BIWEEKLY },
+        { id: 'e2_2026_12_18',   source: 'e2',   sourceLabel: 'J2 · E2 Optics (9/10d)', dateStr: '2026-12-18', label: 'Dec 18, 2026', gross: E2_OPENING_PRORATED },
         { id: 'sifa_2026_12_25', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2026-12-25', label: 'Dec 25, 2026', gross: SIFA_BIWEEKLY },
         { id: 'e2_2026_12_31',   source: 'e2',   sourceLabel: 'J2 · E2 Optics', dateStr: '2026-12-31', label: 'Dec 31, 2026', gross: E2_BIWEEKLY },
         { id: 'sifa_2027_01_08', source: 'sifa', sourceLabel: 'J1 · SIFA', dateStr: '2027-01-08', label: 'Jan 8, 2027',  gross: SIFA_BIWEEKLY },
@@ -736,45 +709,6 @@
         { lvl: 5, title: 'Sovereign Nomad', minXp: 4500, maxXp: 99999 }
       ];
 
-      const PLAYBOOK_PROTOCOLS = [
-        {
-          id: 'p1',
-          num: '01',
-          accent: 'cyan',
-          title: 'Physical & Hardware Air-Gap',
-          summary: 'E2 closed-door requirement strictly on E2 laptop. Never open SIFA, Discord, Steam, or personal mail on company assets. Keep separate screens and isolated networks.',
-          checks: [
-            'Dedicated physical workstation & KVM/monitor separation',
-            'Zero personal logins or SIFA accounts on E2 hardware',
-            'Independent mobile hotspot / VLAN network isolation'
-          ]
-        },
-        {
-          id: 'p2',
-          num: '02',
-          accent: 'amber',
-          title: 'Exploit Modular 90-Day Ramp',
-          summary: 'E2 provides 3 to 6 months of modular onboarding (Amazon purchasing and basic travel bookings). Master the assigned module calmly without soliciting premature scope creep.',
-          checks: [
-            'Deliver high reliability on assigned Amazon/travel module',
-            'Avoid volunteering for unscheduled cross-team meetings',
-            'Maintain steady, predictable asynchronous turnaround'
-          ]
-        },
-        {
-          id: 'p3',
-          num: '03',
-          accent: 'emerald',
-          title: 'Careerify Background Hunter',
-          summary: 'Deploy Resume 2 (Asynchronous Back-Office & Compliance) to target slow-moving healthcare and enterprise boards. Resign from E2 cleanly once a peer role lands.',
-          checks: [
-            'Resume 2 tuned for async back-office & compliance roles',
-            'Weekly pipeline review with Careerify search velocity',
-            'Clean transition plan ready upon peer offer execution'
-          ]
-        }
-      ];
-
       const DEFAULT_DATA = {
         accounts: {
           distributions: 1143.15,
@@ -783,7 +717,7 @@
           creditCard: 2849.10,
           pendingCreditCard: 460.00
         },
-        livingMonthly: 1792.85,
+        livingMonthly: 1791.49,
         careerifyFee: 150.00,
         soundEnabled: true,
         autoPilotSync: true,
@@ -795,7 +729,6 @@
         questFilter: 'all',
         ledgerFilter: 'all',
         activeTab: 'overview',
-        playbookVerified: { p1: false, p2: false, p3: false },
         updatedAt: 0,
         quests: [
           {
@@ -807,9 +740,9 @@
             target: 2849.10,
             current: 0,
             completed: false,
-            dueDate: 'Dec 25, 2026',
+            dueDate: 'Dec 31, 2026',
             xp: 500,
-            description: 'Eradicate the $2,849.10 SECU credit card balance across Dec 11 SIFA ($1,110.47), Dec 18 E2 ($1,600.00), and Dec 25 SIFA ($1,110.47). Neutralize 13.75% APR forever.'
+            description: 'Eradicate the $2,849.10 SECU credit card balance across Dec 11 SIFA ($1,110.47), Dec 18 E2 ($1,440.00 prorated), Dec 25 SIFA ($1,110.47), and Dec 31 E2 ($1,600.00). Neutralize 13.75% APR forever.'
           },
           {
             id: 'q2',
@@ -881,7 +814,7 @@
             target: 25000.00,
             current: 0,
             completed: false,
-            dueDate: 'Jun 2027',
+            dueDate: 'Jul 2027',
             xp: 3000,
             description: 'Accumulate rural NC land down payment & closing funds (Johnston/Franklin/Outer Wake) while maintaining $695/mo rent leverage.'
           }
@@ -911,9 +844,16 @@
           });
         }
 
+        // Sync livingMonthly to exact CSV sum ($1,791.49) if still on old rounded placeholder ($1,792.85)
+        const rawLiving = Number(rawObj.livingMonthly);
+        const normalizedLiving = (!Number.isFinite(rawLiving) || rawLiving === 1792.85)
+          ? base.livingMonthly
+          : Math.max(0, round2(rawLiving));
+
         return {
           ...base,
           ...rawObj,
+          livingMonthly: normalizedLiving,
           accounts: {
             distributions: Math.max(0, round2(rawObj.accounts.distributions)),
             moneyMarket: Math.max(0, round2(rawObj.accounts.moneyMarket)),
@@ -932,10 +872,7 @@
           sifaScenario: ['safe', 'june', 'jan'].includes(rawObj.sifaScenario) ? rawObj.sifaScenario : 'safe',
           questFilter: ['all', 'active', 'completed'].includes(rawObj.questFilter) ? rawObj.questFilter : 'all',
           ledgerFilter: ['all', 'sifa', 'e2', 'unclaimed'].includes(rawObj.ledgerFilter) ? rawObj.ledgerFilter : 'all',
-          activeTab: ['overview', 'ledger', 'quests', 'playbook'].includes(rawObj.activeTab) ? rawObj.activeTab : 'overview',
-          playbookVerified: rawObj.playbookVerified && typeof rawObj.playbookVerified === 'object'
-            ? { p1: Boolean(rawObj.playbookVerified.p1), p2: Boolean(rawObj.playbookVerified.p2), p3: Boolean(rawObj.playbookVerified.p3) }
-            : { p1: false, p2: false, p3: false },
+          activeTab: ['overview', 'ledger', 'quests'].includes(rawObj.activeTab) ? rawObj.activeTab : 'overview',
           updatedAt: Number(rawObj.updatedAt) || 0,
           quests: rawObj.quests.map((q) => {
             const syncSource = q.syncSource || (q.id === 'q1' ? 'creditCard' : (q.id === 'q4' || q.id === 'q5') ? 'moneyMarket' : undefined);
@@ -943,7 +880,7 @@
             return {
               ...q,
               syncSource,
-              dueDate: q.id === 'q1' && q.dueDate === 'Jan 2027' ? 'Dec 25, 2026' : q.dueDate,
+              dueDate: q.id === 'q1' && (q.dueDate === 'Jan 2027' || q.dueDate === 'Dec 25, 2026') ? 'Dec 31, 2026' : q.dueDate,
               description: q.id === 'q1' && defaultQ ? defaultQ.description : q.description,
               target: Math.max(1, round2(q.target)),
               current: Math.max(0, round2(q.current)),
@@ -1109,7 +1046,6 @@
         const docRef = getCloudDocRef(user.uid);
         if (!docRef) return;
 
-        // Immediately reflect active cloud session in header badge
         setCloudStatusUI('synced');
 
         cloud.unsubscribeSnapshot = onSnapshot(
@@ -1172,7 +1108,6 @@
 
           setCloudStatusUI('syncing', 'Connecting...');
 
-          // Register auth listener first so persisted Google or Anonymous sessions update immediately
           onAuthStateChanged(cloud.auth, (user) => {
             cloud.user = user;
             if (user) {
@@ -1186,7 +1121,6 @@
             }
           });
 
-          // Give Firebase Auth a brief moment to restore an existing Google session before falling back
           setTimeout(async () => {
             if (cloud.auth && !cloud.auth.currentUser) {
               try {
@@ -1196,7 +1130,6 @@
                   await signInAnonymously(cloud.auth);
                 }
               } catch (authErr) {
-                // If Anonymous auth is disabled in Firebase Console, stay ready for Google Sign-In
                 console.info('Anonymous auth skipped; ready for Google Sign-In:', authErr.code || authErr.message);
                 setCloudStatusUI('local', 'Sign In to Sync');
               }
@@ -1612,7 +1545,7 @@
           } else if (flow.debtPaid > 0) {
             milestone = `CC Strike (-${formatCurrency(flow.debtPaid)})`;
           } else if (idx === 1) {
-            milestone = 'First E2 Optics Payday';
+            milestone = 'First E2 Optics Payday (9/10d)';
           } else if (runningCash >= 25000) {
             milestone = 'Homestead Seed ($25,000+)';
           } else if (runningCash >= 14244) {
@@ -1666,23 +1599,24 @@
 
       /* --- WORKSPACE TABS --- */
       function setActiveTab(tabId) {
-        state.activeTab = tabId;
+        const safeTab = ['overview', 'ledger', 'quests'].includes(tabId) ? tabId : 'overview';
+        state.activeTab = safeTab;
         saveState();
 
-        const tabs = ['overview', 'ledger', 'quests', 'playbook'];
+        const tabs = ['overview', 'ledger', 'quests'];
         tabs.forEach((t) => {
           const panel = document.getElementById(`tab-panel-${t}`);
-          if (panel) panel.classList.toggle('hidden', t !== tabId);
+          if (panel) panel.classList.toggle('hidden', t !== safeTab);
         });
 
         document.querySelectorAll('.workspace-tab-btn').forEach((btn) => {
-          const isCurrent = btn.getAttribute('data-tab') === tabId;
+          const isCurrent = btn.getAttribute('data-tab') === safeTab;
           btn.className = isCurrent
             ? 'workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-frost-500/20 text-frost-200 border border-frost-400/40 shadow-sm'
             : 'workspace-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent';
         });
 
-        if (tabId === 'overview') {
+        if (safeTab === 'overview') {
           requestAnimationFrame(() => renderHorizonChart());
         }
       }
@@ -1827,16 +1761,12 @@
 
         const claimedCount = Object.keys(state.claimedPaydays).length;
         const completedQuests = state.quests.filter((q) => q.completed).length;
-        const verifiedPlaybook = Object.values(state.playbookVerified).filter(Boolean).length;
 
         const ledgerBadge = document.getElementById('tab-badge-ledger');
         if (ledgerBadge) ledgerBadge.textContent = `${claimedCount}/${PAYDAY_LIST.length}`;
 
         const questsBadge = document.getElementById('tab-badge-quests');
         if (questsBadge) questsBadge.textContent = `${completedQuests}/${state.quests.length}`;
-
-        const playbookBadge = document.getElementById('tab-badge-playbook');
-        if (playbookBadge) playbookBadge.textContent = `${verifiedPlaybook}/3`;
       }
 
       function renderMilestoneStepper(schedule) {
@@ -2183,7 +2113,7 @@
           if (row.source === 'sifa') {
             sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold">J1 &middot; SIFA</span>`;
           } else if (row.source === 'e2') {
-            sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-semibold">J2 &middot; E2 Optics</span>`;
+            sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-semibold">${escapeHtml(row.sourceLabel)}</span>`;
           } else if (row.source === 'rent') {
             sourceBadgeHtml = `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">Fixed Outflow</span>`;
           } else {
@@ -2269,71 +2199,6 @@
         });
 
         renderHorizonChart(schedule);
-      }
-
-      function renderPlaybook() {
-        const grid = document.getElementById('playbook-cards-grid');
-        const badge = document.getElementById('playbook-compliance-badge');
-        if (!grid) return;
-
-        const verifiedCount = Object.values(state.playbookVerified).filter(Boolean).length;
-        if (badge) {
-          badge.textContent = `${verifiedCount} / 3 Verified`;
-        }
-
-        grid.innerHTML = PLAYBOOK_PROTOCOLS.map((p) => {
-          const isVerified = Boolean(state.playbookVerified[p.id]);
-          const dotColor = p.accent === 'cyan' ? 'bg-cyan-400' : p.accent === 'amber' ? 'bg-amber-400' : 'bg-emerald-400';
-
-          return `
-            <div class="bg-slate-900/70 p-5 rounded-2xl border ${isVerified ? 'border-emerald-500/40' : 'border-slate-800'} flex flex-col justify-between space-y-4">
-              <div class="space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[11px] font-bold text-slate-400">PROTOCOL ${p.num}</span>
-                  <span class="w-2 h-2 rounded-full ${dotColor}"></span>
-                </div>
-                <div class="font-display font-bold text-sm text-frost-100">
-                  ${escapeHtml(p.title)}
-                </div>
-                <p class="text-slate-400 leading-relaxed">
-                  ${escapeHtml(p.summary)}
-                </p>
-                <ul class="space-y-1.5 pt-2.5 border-t border-slate-800/80 text-slate-300">
-                  ${p.checks.map((c) => `
-                    <li class="flex items-start space-x-2">
-                      <span class="text-emerald-400 mt-0.5">&#10003;</span>
-                      <span>${escapeHtml(c)}</span>
-                    </li>
-                  `).join('')}
-                </ul>
-              </div>
-
-              <button type="button" class="playbook-verify-btn w-full py-2 px-3 rounded-xl text-xs font-semibold transition border ${
-                isVerified
-                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40'
-                  : 'bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-700'
-              }" data-id="${p.id}">
-                ${isVerified ? 'Verified & Active' : 'Mark Protocol Verified'}
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        grid.querySelectorAll('.playbook-verify-btn').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            const id = e.currentTarget.getAttribute('data-id');
-            if (!id) return;
-            state.playbookVerified[id] = !state.playbookVerified[id];
-            saveState();
-            sound.playCoin();
-            updateHUD();
-            renderPlaybook();
-            showToast(
-              state.playbookVerified[id] ? 'Air-Gap protocol verified.' : 'Protocol verification unchecked.',
-              state.playbookVerified[id] ? 'success' : 'info'
-            );
-          });
-        });
       }
 
       /* --- RETINA HTML5 CANVAS CHART ENGINE --- */
@@ -3461,7 +3326,6 @@
         renderUpcomingPreview(schedule);
         renderHorizonLedger(schedule);
         renderQuests();
-        renderPlaybook();
       }
 
       window.addEventListener('DOMContentLoaded', () => {
