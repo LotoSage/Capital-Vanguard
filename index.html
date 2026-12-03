@@ -136,7 +136,7 @@
         </div>
 
         <!-- Cloud Sync Status Pill -->
-        <div class="flex items-center bg-slate-900/90 rounded-xl border border-frost-500/20 p-1 gap-1">
+        <div id="cloud-pill-container" class="flex items-center bg-slate-900/90 rounded-xl border border-frost-500/20 p-1 gap-1 transition-colors">
           <button type="button" id="cloud-setup-btn" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg hover:bg-slate-800 transition text-xs" title="Configure Online Cloud Sync">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="cloud-status-text" class="font-medium text-slate-200">Local Only</span>
@@ -675,6 +675,17 @@
       const LEGACY_KEYS = ['nomad_quest_data_v5', 'nomad_quest_data_v4'];
       const CUSTOM_FIREBASE_CFG_KEY = 'nomad_quest_firebase_cfg_v1';
 
+      // Default Capital Vanguard Firebase Web Config
+      const BUILTIN_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBnB1S7YaJMZeqhfy4yIIU1HxWHIS32Mkk",
+        authDomain: "capital-vanguard.firebaseapp.com",
+        projectId: "capital-vanguard",
+        storageBucket: "capital-vanguard.firebasestorage.app",
+        messagingSenderId: "358441071246",
+        appId: "1:358441071246:web:9c811a88fa61dd1bf8cfdf",
+        measurementId: "G-M6K9N17CHH"
+      };
+
       const SIFA_BIWEEKLY = 1110.47;
       const E2_BIWEEKLY = 1600.00;
       const DEC1_RENT_AMOUNT = 695.00;
@@ -892,7 +903,6 @@
           return base;
         }
 
-        // Only carry over claimedPaydays that match our staggered v6 IDs
         const validIds = new Set(PAYDAY_LIST.map((p) => p.id));
         const filteredClaimed = {};
         if (rawObj.claimedPaydays && typeof rawObj.claimedPaydays === 'object') {
@@ -1002,30 +1012,50 @@
             }
           } catch (_) {}
         }
-        return null;
+
+        return BUILTIN_FIREBASE_CONFIG;
       }
 
       function setCloudStatusUI(mode, labelOverride) {
+        const pill = document.getElementById('cloud-pill-container');
         const dot = document.getElementById('cloud-status-dot');
         const text = document.getElementById('cloud-status-text');
         const syncNowBtn = document.getElementById('cloud-sync-now-btn');
+        const setupBtn = document.getElementById('cloud-setup-btn');
         if (!dot || !text) return;
+
+        const isGoogle = Boolean(cloud.user && !cloud.user.isAnonymous && cloud.user.email);
+        const identityNote = cloud.user
+          ? (cloud.user.email ? `Signed in as ${cloud.user.email}` : `Cloud session (${cloud.user.uid.slice(0, 8)}...)`)
+          : 'Local storage only';
+
+        if (setupBtn) {
+          setupBtn.title = `${identityNote} — Click to manage sync`;
+        }
 
         if (mode === 'synced') {
           dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-          text.textContent = labelOverride || 'Cloud Synced';
+          text.textContent = labelOverride || (isGoogle ? 'Google Synced' : 'Cloud Synced');
+          text.className = 'font-semibold text-emerald-300';
+          if (pill) pill.className = 'flex items-center bg-emerald-950/40 rounded-xl border border-emerald-500/35 p-1 gap-1 transition-colors';
           if (syncNowBtn) syncNowBtn.classList.remove('hidden');
         } else if (mode === 'syncing') {
           dot.className = 'w-2 h-2 rounded-full bg-frost-400 animate-pulse';
           text.textContent = labelOverride || 'Syncing...';
+          text.className = 'font-medium text-frost-200';
+          if (pill) pill.className = 'flex items-center bg-slate-900/90 rounded-xl border border-frost-500/30 p-1 gap-1 transition-colors';
           if (syncNowBtn) syncNowBtn.classList.remove('hidden');
         } else if (mode === 'error') {
           dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-          text.textContent = labelOverride || 'Local Only';
+          text.textContent = labelOverride || 'Sync Error';
+          text.className = 'font-medium text-rose-300';
+          if (pill) pill.className = 'flex items-center bg-rose-950/30 rounded-xl border border-rose-500/35 p-1 gap-1 transition-colors';
           if (syncNowBtn) syncNowBtn.classList.remove('hidden');
         } else {
           dot.className = 'w-2 h-2 rounded-full bg-amber-400';
           text.textContent = labelOverride || 'Local Only';
+          text.className = 'font-medium text-slate-200';
+          if (pill) pill.className = 'flex items-center bg-slate-900/90 rounded-xl border border-frost-500/20 p-1 gap-1 transition-colors';
           if (syncNowBtn) syncNowBtn.classList.add('hidden');
         }
       }
@@ -1050,10 +1080,10 @@
             };
             await setDoc(docRef, payload, { merge: true });
             cloud.lastSyncedAt = new Date();
-            setCloudStatusUI('synced', 'Cloud Synced');
+            setCloudStatusUI('synced');
           } catch (err) {
             console.error('Cloud write error:', err);
-            setCloudStatusUI('error', 'Local Only');
+            setCloudStatusUI('error', 'Sync Error');
           }
         };
 
@@ -1079,7 +1109,8 @@
         const docRef = getCloudDocRef(user.uid);
         if (!docRef) return;
 
-        setCloudStatusUI('syncing', 'Connecting...');
+        // Immediately reflect active cloud session in header badge
+        setCloudStatusUI('synced');
 
         cloud.unsubscribeSnapshot = onSnapshot(
           docRef,
@@ -1090,7 +1121,7 @@
             }
             const data = snap.data();
             if (!data || !data.stateJson) {
-              setCloudStatusUI('synced', 'Cloud Synced');
+              setCloudStatusUI('synced');
               return;
             }
             const remoteUpdated = Number(data.updatedAt) || 0;
@@ -1112,11 +1143,11 @@
               }
             }
             cloud.lastSyncedAt = new Date();
-            setCloudStatusUI('synced', 'Cloud Synced');
+            setCloudStatusUI('synced');
           },
           (err) => {
             console.error('Firestore snapshot error:', err);
-            setCloudStatusUI('error', 'Local Only');
+            setCloudStatusUI('error', 'Sync Error');
           }
         );
       }
@@ -1139,14 +1170,9 @@
           cloud.auth = getAuth(cloud.app);
           cloud.db = getFirestore(cloud.app);
 
-          setCloudStatusUI('syncing', 'Authenticating...');
+          setCloudStatusUI('syncing', 'Connecting...');
 
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(cloud.auth, __initial_auth_token);
-          } else if (!cloud.auth.currentUser) {
-            await signInAnonymously(cloud.auth);
-          }
-
+          // Register auth listener first so persisted Google or Anonymous sessions update immediately
           onAuthStateChanged(cloud.auth, (user) => {
             cloud.user = user;
             if (user) {
@@ -1159,9 +1185,26 @@
               setCloudStatusUI('local', 'Local Only');
             }
           });
+
+          // Give Firebase Auth a brief moment to restore an existing Google session before falling back
+          setTimeout(async () => {
+            if (cloud.auth && !cloud.auth.currentUser) {
+              try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                  await signInWithCustomToken(cloud.auth, __initial_auth_token);
+                } else {
+                  await signInAnonymously(cloud.auth);
+                }
+              } catch (authErr) {
+                // If Anonymous auth is disabled in Firebase Console, stay ready for Google Sign-In
+                console.info('Anonymous auth skipped; ready for Google Sign-In:', authErr.code || authErr.message);
+                setCloudStatusUI('local', 'Sign In to Sync');
+              }
+            }
+          }, 500);
         } catch (err) {
           console.error('Firebase initialization failed:', err);
-          setCloudStatusUI('error', 'Local Only');
+          setCloudStatusUI('error', 'Config Error');
         }
       }
 
@@ -1291,7 +1334,6 @@
         const year = d.getFullYear();
 
         const monthlyBurn = getMonthlyBurn();
-        // Pro-rated weekly burn (52 weeks/yr = monthlyBurn * 12 / 52)
         const weeklyBurn = round2((monthlyBurn * 12) / 52);
 
         let grossInflow = pd.gross;
@@ -1305,13 +1347,11 @@
 
         let livingBurn = weeklyBurn;
         if (idx === 0) {
-          // Dec 11, 2026: remaining mid-Dec discretionary allowance (Dec 1 rent handled separately)
           livingBurn = 325.00;
         }
 
         let debtPaid = 0;
         if (remainingDebt > 0) {
-          // Aggressive debt annihilation: allocate available weekly surplus directly to SECU credit card
           const availableSurplus = Math.max(0, round2(grossInflow - livingBurn));
           debtPaid = Math.min(remainingDebt, availableSurplus);
         }
@@ -1508,7 +1548,7 @@
         }
       }
 
-      /* --- HORIZON SCHEDULE BUILDER (34 EVENTS: BASELINE + DEC 1 RENT + 32 STAGGERED PAYDAYS) --- */
+      /* --- HORIZON SCHEDULE BUILDER --- */
       function generatePaycheckHorizon() {
         const liveLiquid = getLiquidTotal();
         const claimedSum = Object.values(state.claimedPaydays).reduce((acc, rec) => acc + (Number(rec.netDelta) || 0), 0);
@@ -1656,7 +1696,6 @@
         document.getElementById('hud-sav').textContent = formatCurrency(state.accounts.savings);
         document.getElementById('hud-cc-debt').textContent = formatCurrency(state.accounts.creditCard);
 
-        // Proportional Stacked Account Distribution Bar
         const barDist = document.getElementById('bar-dist');
         const barSav = document.getElementById('bar-sav');
         const barMm = document.getElementById('bar-mm');
@@ -1702,7 +1741,6 @@
             : '$0.00/mo int.';
         }
 
-        // Dynamic Debt ETA
         const etas = computeMilestoneETAs(schedule || generatePaycheckHorizon());
         const debtTargetEl = document.getElementById('hud-debt-target');
         if (debtTargetEl) {
@@ -1711,7 +1749,6 @@
             : `Slay ETA: ${etas.debtFree}`;
         }
 
-        // Dynamic Staggered Weekly Inflow & Monthly Net Velocity
         const totalMonthlyBurn = getMonthlyBurn();
         document.getElementById('hud-living-burn').textContent = formatCurrency(totalMonthlyBurn) + '/mo';
 
@@ -1763,7 +1800,6 @@
           rateEl.textContent = `${savingsRate}% savings velocity`;
         }
 
-        // Next Payday Claim Button Label
         const nextPd = PAYDAY_LIST.find((pd) => !state.claimedPaydays[pd.id]);
         const claimLabel = document.getElementById('claim-next-payday-label');
         const claimBtn = document.getElementById('claim-next-payday-btn');
@@ -1779,7 +1815,6 @@
           }
         }
 
-        // Rank & XP Bar
         const totalXP = calculateTotalXP();
         const rank = getCurrentRank(totalXP);
         document.getElementById('player-title').textContent = rank.title;
@@ -1790,7 +1825,6 @@
         const pct = Math.min(100, Math.max(0, ((totalXP - rank.minXp) / range) * 100));
         document.getElementById('player-xp-bar').style.width = pct + '%';
 
-        // Tab Badge Counts
         const claimedCount = Object.keys(state.claimedPaydays).length;
         const completedQuests = state.quests.filter((q) => q.completed).length;
         const verifiedPlaybook = Object.values(state.playbookVerified).filter(Boolean).length;
@@ -2302,7 +2336,7 @@
         });
       }
 
-      /* --- RETINA HTML5 CANVAS CHART ENGINE WITH COLOR-CODED NODES & CROSSHAIR --- */
+      /* --- RETINA HTML5 CANVAS CHART ENGINE --- */
       let chartState = {
         schedule: [],
         points: [],
@@ -2445,7 +2479,6 @@
         });
         ctx.textAlign = 'left';
 
-        // Color-coded Nodes: Emerald for Deposited, Cyan for J1 SIFA, Indigo for J2 E2 Optics
         points.forEach((p, idx) => {
           const isHovered = idx === chartState.hoverIdx;
           const nodeStroke = p.isClaimed
@@ -2610,8 +2643,9 @@
         const isGoogleUser = isSignedIn && !cloud.user.isAnonymous && cloud.user.email;
         const lastSyncStr = cloud.lastSyncedAt
           ? cloud.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-          : 'Not yet synced';
+          : 'Just connected';
         const savedCustomRaw = safeStorage.get(CUSTOM_FIREBASE_CFG_KEY) || '';
+        const activeProjectId = cfg && cfg.projectId ? cfg.projectId : 'capital-vanguard';
 
         showModal(
           'Online Cloud Persistence & Hosting Sync',
@@ -2623,6 +2657,10 @@
                   <span class="font-mono font-semibold ${isSignedIn ? 'text-emerald-300' : 'text-amber-300'}">
                     ${isSignedIn ? (isGoogleUser ? 'Google Cloud Synced' : 'Cloud Session Active') : 'Local Storage Only'}
                   </span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Firebase Project:</span>
+                  <span class="font-mono text-frost-300">${escapeHtml(activeProjectId)}</span>
                 </div>
                 ${isSignedIn ? `
                   <div class="flex items-center justify-between">
@@ -2636,37 +2674,28 @@
                 ` : ''}
               </div>
 
-              ${cfg ? `
-                <div class="flex flex-wrap gap-2">
-                  ${!isGoogleUser ? `
-                    <button type="button" id="btn-cloud-google-signin" class="px-3.5 py-2 rounded-xl bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold transition">
-                      Sign In with Google (Cross-Device)
-                    </button>
-                  ` : ''}
-                  <button type="button" id="btn-cloud-force-sync" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 font-semibold transition">
-                    Sync Now
+              <div class="flex flex-wrap gap-2">
+                ${!isGoogleUser ? `
+                  <button type="button" id="btn-cloud-google-signin" class="px-3.5 py-2 rounded-xl bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold transition">
+                    Sign In with Google (Cross-Device)
                   </button>
-                  ${isSignedIn ? `
-                    <button type="button" id="btn-cloud-signout" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold transition">
-                      Sign Out
-                    </button>
-                  ` : ''}
-                </div>
-              ` : `
-                <p class="text-slate-300 leading-relaxed">
-                  Your state always saves automatically to this device's <code class="text-frost-300">localStorage</code>. To persist and sync your progress online across devices when hosting this file (GitHub Pages, Netlify, Vercel, Cloudflare), paste your Firebase Web Config JSON below:
-                </p>
-              `}
+                ` : ''}
+                <button type="button" id="btn-cloud-force-sync" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 font-semibold transition">
+                  Sync Now
+                </button>
+                ${isSignedIn ? `
+                  <button type="button" id="btn-cloud-signout" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold transition">
+                    Sign Out
+                  </button>
+                ` : ''}
+              </div>
 
               <div class="pt-2 border-t border-slate-800 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label for="custom-firebase-json" class="text-slate-300 font-semibold">Firebase Web Config JSON</label>
-                  ${savedCustomRaw ? `<button type="button" id="btn-clear-firebase-cfg" class="text-[11px] text-rose-400 hover:underline">Remove Config</button>` : ''}
+                  <label for="custom-firebase-json" class="text-slate-300 font-semibold">Custom Firebase Config Override (Optional)</label>
+                  ${savedCustomRaw ? `<button type="button" id="btn-clear-firebase-cfg" class="text-[11px] text-rose-400 hover:underline">Reset to Built-In</button>` : ''}
                 </div>
-                <textarea id="custom-firebase-json" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-mono text-[11px] focus:border-frost-400 focus:outline-none">${escapeHtml(savedCustomRaw)}</textarea>
-                <p class="text-[11px] text-slate-400">
-                  Enable <strong>Cloud Firestore</strong> and <strong>Anonymous / Google Auth</strong> in your Firebase Console, and add your hosted domain to Authorized Domains.
-                </p>
+                <textarea id="custom-firebase-json" rows="3" placeholder='Built-in "capital-vanguard" config active. Paste JSON only if overriding.' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-mono text-[11px] focus:border-frost-400 focus:outline-none">${escapeHtml(savedCustomRaw)}</textarea>
               </div>
             </div>
           `,
@@ -2689,10 +2718,10 @@
               }
               safeStorage.set(CUSTOM_FIREBASE_CFG_KEY, JSON.stringify(parsed));
               hideModal();
-              showToast('Firebase config saved. Connecting...', 'info');
+              showToast('Custom Firebase config saved. Reconnecting...', 'info');
               await initFirebaseCloud();
             } catch (_) {
-              showToast('Invalid JSON format. Paste your Firebase firebaseConfig JSON.', 'error');
+              showToast('Invalid JSON format. Paste valid Firebase config JSON.', 'error');
             }
           }
         );
@@ -2705,7 +2734,12 @@
           googleBtn.addEventListener('click', async () => {
             try {
               const provider = new GoogleAuthProvider();
-              await signInWithPopup(cloud.auth, provider);
+              provider.setCustomParameters({ prompt: 'select_account' });
+              const result = await signInWithPopup(cloud.auth, provider);
+              if (result && result.user) {
+                cloud.user = result.user;
+                attachCloudListener(result.user);
+              }
               hideModal();
               showToast('Signed in with Google! Cross-device sync active.', 'success');
             } catch (err) {
@@ -2739,11 +2773,11 @@
 
         const clearCfgBtn = document.getElementById('btn-clear-firebase-cfg');
         if (clearCfgBtn) {
-          clearCfgBtn.addEventListener('click', () => {
+          clearCfgBtn.addEventListener('click', async () => {
             safeStorage.remove(CUSTOM_FIREBASE_CFG_KEY);
-            setCloudStatusUI('local', 'Local Only');
             hideModal();
-            showToast('Custom Firebase configuration removed.', 'warn');
+            showToast('Reverted to built-in capital-vanguard config.', 'info');
+            await initFirebaseCloud();
           });
         }
       }
