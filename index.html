@@ -197,18 +197,25 @@
 
           <!-- Proportional Stacked Account Distribution Bar -->
           <div class="mt-2.5 space-y-2">
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex" title="Account Proportion: Distributions / Savings / Money Market">
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex" title="Account Proportion: Distributions / Holdings / Savings / Money Market">
               <div id="bar-dist" class="bg-frost-400 h-full transition-all duration-300" style="width: 68.8%"></div>
+              <div id="bar-hold" class="bg-violet-400 h-full transition-all duration-300" style="width: 0%"></div>
               <div id="bar-sav" class="bg-amber-400 h-full transition-all duration-300" style="width: 22.5%"></div>
               <div id="bar-mm" class="bg-emerald-400 h-full transition-all duration-300" style="width: 8.7%"></div>
             </div>
 
-            <div class="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-950/55 rounded-lg p-2 border border-slate-800/80">
+            <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[11px] bg-slate-950/55 rounded-lg p-2 border border-slate-800/80">
               <div>
                 <div class="text-slate-400 uppercase text-[9px] flex items-center space-x-1">
                   <span class="w-1.5 h-1.5 rounded-full bg-frost-400"></span><span>Distrib.</span>
                 </div>
                 <div class="font-mono tabular-nums text-slate-200 font-semibold mt-0.5" id="hud-dist">$1,143.15</div>
+              </div>
+              <div>
+                <div class="text-slate-400 uppercase text-[9px] flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span><span>Holdings</span>
+                </div>
+                <div class="font-mono tabular-nums text-slate-200 font-semibold mt-0.5" id="hud-hold">$0.00</div>
               </div>
               <div>
                 <div class="text-slate-400 uppercase text-[9px] flex items-center space-x-1">
@@ -712,6 +719,7 @@
       const DEFAULT_DATA = {
         accounts: {
           distributions: 1143.15,
+          holdings: 0.00,
           moneyMarket: 143.63,
           savings: 373.20,
           creditCard: 2849.10,
@@ -821,6 +829,127 @@
         ]
       };
 
+      /* --- SAFE INLINE ARITHMETIC PARSER (Zero eval / Zero Function, CSP-Safe) --- */
+      function evaluateMathInput(raw) {
+        const cleaned = String(raw ?? '').replace(/[$,\s]/g, '');
+        if (!cleaned) return null;
+        if (!/^[0-9+\-*/().]+$/.test(cleaned)) return null;
+
+        let pos = 0;
+
+        function parseExpression() {
+          let left = parseTerm();
+          while (pos < cleaned.length && (cleaned[pos] === '+' || cleaned[pos] === '-')) {
+            const op = cleaned[pos++];
+            const right = parseTerm();
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseTerm() {
+          let left = parseFactor();
+          while (pos < cleaned.length && (cleaned[pos] === '*' || cleaned[pos] === '/')) {
+            const op = cleaned[pos++];
+            const right = parseFactor();
+            if (op === '/') {
+              if (right === 0) throw new Error('Division by zero');
+              left = left / right;
+            } else {
+              left = left * right;
+            }
+          }
+          return left;
+        }
+
+        function parseFactor() {
+          if (cleaned[pos] === '+') {
+            pos++;
+            return parseFactor();
+          }
+          if (cleaned[pos] === '-') {
+            pos++;
+            return -parseFactor();
+          }
+          if (cleaned[pos] === '(') {
+            pos++;
+            const val = parseExpression();
+            if (cleaned[pos] !== ')') throw new Error('Unmatched parenthesis');
+            pos++;
+            return val;
+          }
+          const start = pos;
+          let dotCount = 0;
+          while (pos < cleaned.length && ((cleaned[pos] >= '0' && cleaned[pos] <= '9') || cleaned[pos] === '.')) {
+            if (cleaned[pos] === '.') dotCount++;
+            pos++;
+          }
+          if (pos === start || dotCount > 1) throw new Error('Invalid number');
+          const token = cleaned.slice(start, pos);
+          if (token === '.') throw new Error('Invalid number');
+          return parseFloat(token);
+        }
+
+        try {
+          const result = parseExpression();
+          if (pos !== cleaned.length || !Number.isFinite(result)) return null;
+          return Math.round(result * 100) / 100;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function wireMathInput(inputEl, previewEl, options = {}) {
+        if (!inputEl) return;
+        const allowNegative = Boolean(options.allowNegative);
+        const onUpdate = typeof options.onUpdate === 'function' ? options.onUpdate : null;
+        const hasOperator = (v) => /[+\-*/()]/.test(String(v || '').replace(/[$,\s]/g, '').replace(/^-/, ''));
+
+        const updatePreview = () => {
+          const raw = inputEl.value;
+          const val = evaluateMathInput(raw);
+          if (previewEl) {
+            if (val !== null && hasOperator(raw)) {
+              if (!allowNegative && val < 0) {
+                previewEl.textContent = `= ${formatCurrency(val)} (clamps to $0.00)`;
+                previewEl.className = 'text-[11px] font-mono tabular-nums text-amber-300 mt-1 min-h-[1rem]';
+              } else {
+                previewEl.textContent = `= ${formatCurrency(val)}`;
+                previewEl.className = 'text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]';
+              }
+            } else if (raw.trim() !== '' && val === null && !/[+\-*/(]$/.test(raw.trim())) {
+              previewEl.textContent = 'Invalid expression';
+              previewEl.className = 'text-[11px] font-mono text-rose-400 mt-1 min-h-[1rem]';
+            } else {
+              previewEl.textContent = '';
+              previewEl.className = 'text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]';
+            }
+          }
+          if (onUpdate) onUpdate(val);
+        };
+
+        const commit = () => {
+          const val = evaluateMathInput(inputEl.value);
+          if (val !== null) {
+            const finalVal = allowNegative ? val : Math.max(0, val);
+            inputEl.value = finalVal.toFixed(2);
+            if (previewEl) previewEl.textContent = '';
+            if (onUpdate) onUpdate(finalVal);
+            return true;
+          }
+          return false;
+        };
+
+        inputEl.addEventListener('input', updatePreview);
+        inputEl.addEventListener('blur', commit);
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && hasOperator(inputEl.value)) {
+            e.preventDefault();
+            commit();
+          }
+        });
+      }
+
       /* --- STATE MANAGEMENT & MIGRATION --- */
       function round2(n) {
         return Math.round((Number(n) || 0) * 100) / 100;
@@ -856,6 +985,9 @@
           livingMonthly: normalizedLiving,
           accounts: {
             distributions: Math.max(0, round2(rawObj.accounts.distributions)),
+            holdings: rawObj.accounts.holdings === undefined
+              ? base.accounts.holdings
+              : Math.max(0, round2(rawObj.accounts.holdings)),
             moneyMarket: Math.max(0, round2(rawObj.accounts.moneyMarket)),
             savings: Math.max(0, round2(rawObj.accounts.savings)),
             creditCard: Math.max(0, round2(rawObj.accounts.creditCard)),
@@ -1169,6 +1301,7 @@
       function getLiquidTotal() {
         return round2(
           (Number(state.accounts.distributions) || 0) +
+          (Number(state.accounts.holdings) || 0) +
           (Number(state.accounts.moneyMarket) || 0) +
           (Number(state.accounts.savings) || 0)
         );
@@ -1303,7 +1436,7 @@
       }
 
       function applyCashDelta(delta) {
-        const split = { mmDelta: 0, distDelta: 0, savDelta: 0 };
+        const split = { mmDelta: 0, distDelta: 0, holdDelta: 0, savDelta: 0 };
         if (delta >= 0) {
           state.accounts.moneyMarket = round2(state.accounts.moneyMarket + delta);
           split.mmDelta = round2(delta);
@@ -1325,6 +1458,13 @@
         }
 
         if (remainingOut > 0) {
+          const fromHold = Math.min(state.accounts.holdings, remainingOut);
+          state.accounts.holdings = round2(state.accounts.holdings - fromHold);
+          split.holdDelta = round2(-fromHold);
+          remainingOut = round2(remainingOut - fromHold);
+        }
+
+        if (remainingOut > 0) {
           const fromSav = Math.min(state.accounts.savings, remainingOut);
           state.accounts.savings = round2(state.accounts.savings - fromSav);
           split.savDelta = round2(-fromSav);
@@ -1340,9 +1480,10 @@
       }
 
       function reverseCashDelta(rec) {
-        if (rec && (rec.mmDelta !== undefined || rec.distDelta !== undefined || rec.savDelta !== undefined)) {
+        if (rec && (rec.mmDelta !== undefined || rec.distDelta !== undefined || rec.holdDelta !== undefined || rec.savDelta !== undefined)) {
           state.accounts.moneyMarket = Math.max(0, round2(state.accounts.moneyMarket - (rec.mmDelta || 0)));
           state.accounts.distributions = Math.max(0, round2(state.accounts.distributions - (rec.distDelta || 0)));
+          state.accounts.holdings = Math.max(0, round2(state.accounts.holdings - (rec.holdDelta || 0)));
           state.accounts.savings = Math.max(0, round2(state.accounts.savings - (rec.savDelta || 0)));
         } else if (rec && rec.netDelta !== undefined) {
           state.accounts.moneyMarket = Math.max(0, round2(state.accounts.moneyMarket - rec.netDelta));
@@ -1352,13 +1493,20 @@
       function toggleDec1Rent(markPaid) {
         if (markPaid && !state.dec1RentPaid) {
           const prevXP = calculateTotalXP();
-          const split = { mmDelta: 0, distDelta: 0, savDelta: 0 };
+          const split = { mmDelta: 0, distDelta: 0, holdDelta: 0, savDelta: 0 };
           let remaining = DEC1_RENT_AMOUNT;
 
           const fromDist = Math.min(state.accounts.distributions, remaining);
           state.accounts.distributions = round2(state.accounts.distributions - fromDist);
           split.distDelta = round2(-fromDist);
           remaining = round2(remaining - fromDist);
+
+          if (remaining > 0) {
+            const fromHold = Math.min(state.accounts.holdings, remaining);
+            state.accounts.holdings = round2(state.accounts.holdings - fromHold);
+            split.holdDelta = round2(-fromHold);
+            remaining = round2(remaining - fromHold);
+          }
 
           if (remaining > 0) {
             const fromMM = Math.min(state.accounts.moneyMarket, remaining);
@@ -1625,21 +1773,25 @@
       function updateHUD(schedule) {
         const liquidTotal = getLiquidTotal();
         document.getElementById('hud-liquid-cash').textContent = formatCurrency(liquidTotal);
-        document.getElementById('hud-mm').textContent = formatCurrency(state.accounts.moneyMarket);
         document.getElementById('hud-dist').textContent = formatCurrency(state.accounts.distributions);
+        document.getElementById('hud-hold').textContent = formatCurrency(state.accounts.holdings);
         document.getElementById('hud-sav').textContent = formatCurrency(state.accounts.savings);
+        document.getElementById('hud-mm').textContent = formatCurrency(state.accounts.moneyMarket);
         document.getElementById('hud-cc-debt').textContent = formatCurrency(state.accounts.creditCard);
 
         const barDist = document.getElementById('bar-dist');
+        const barHold = document.getElementById('bar-hold');
         const barSav = document.getElementById('bar-sav');
         const barMm = document.getElementById('bar-mm');
-        if (barDist && barSav && barMm) {
+        if (barDist && barHold && barSav && barMm) {
           if (liquidTotal > 0) {
             barDist.style.width = `${(state.accounts.distributions / liquidTotal) * 100}%`;
+            barHold.style.width = `${(state.accounts.holdings / liquidTotal) * 100}%`;
             barSav.style.width = `${(state.accounts.savings / liquidTotal) * 100}%`;
             barMm.style.width = `${(state.accounts.moneyMarket / liquidTotal) * 100}%`;
           } else {
             barDist.style.width = '0%';
+            barHold.style.width = '0%';
             barSav.style.width = '0%';
             barMm.style.width = '0%';
           }
@@ -2655,30 +2807,59 @@
           'Edit SECU & Credit Balances',
           `
             <div class="space-y-3 font-sans text-xs">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <p class="text-[11px] text-slate-400">
+                Supports inline math (e.g. <span class="font-mono text-frost-300">441.75 - 346.05 + 173.03</span>) — press <kbd class="px-1 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px]">Enter</kbd> or leave field to resolve.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="edit-bal-dist" class="block text-slate-400 mb-1">Distributions ($):</label>
-                  <input type="number" min="0" step="0.01" id="edit-bal-dist" value="${state.accounts.distributions}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                  <label for="edit-bal-dist" class="flex items-center space-x-1.5 text-slate-300 mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-frost-400"></span><span>Distributions ($)</span>
+                  </label>
+                  <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="edit-bal-dist" value="${state.accounts.distributions.toFixed(2)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                  <div id="preview-bal-dist" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
                 </div>
+
                 <div>
-                  <label for="edit-bal-mm" class="block text-slate-400 mb-1">Money Market ($):</label>
-                  <input type="number" min="0" step="0.01" id="edit-bal-mm" value="${state.accounts.moneyMarket}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                  <label for="edit-bal-hold" class="flex items-center space-x-1.5 text-slate-300 mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span><span>Holdings / Firewall ($)</span>
+                  </label>
+                  <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="edit-bal-hold" value="${state.accounts.holdings.toFixed(2)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-violet-400 focus:outline-none">
+                  <div id="preview-bal-hold" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
                 </div>
+
                 <div>
-                  <label for="edit-bal-sav" class="block text-slate-400 mb-1">Savings ($):</label>
-                  <input type="number" min="0" step="0.01" id="edit-bal-sav" value="${state.accounts.savings}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                  <label for="edit-bal-sav" class="flex items-center space-x-1.5 text-slate-300 mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Savings ($)</span>
+                  </label>
+                  <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="edit-bal-sav" value="${state.accounts.savings.toFixed(2)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-amber-400 focus:outline-none">
+                  <div id="preview-bal-sav" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
+                </div>
+
+                <div>
+                  <label for="edit-bal-mm" class="flex items-center space-x-1.5 text-slate-300 mb-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Money Market ($)</span>
+                  </label>
+                  <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="edit-bal-mm" value="${state.accounts.moneyMarket.toFixed(2)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-emerald-400 focus:outline-none">
+                  <div id="preview-bal-mm" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
                 </div>
               </div>
 
-              <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-800">
+                <span class="text-slate-400 font-medium">Live SECU Liquid Total</span>
+                <span id="modal-liquid-total" class="font-mono tabular-nums font-bold text-frost-200">${formatCurrency(getLiquidTotal())}</span>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800 space-y-1.5">
                 <div class="flex items-center justify-between">
                   <label for="edit-bal-cc" class="block text-rose-300">SECU Credit Card ($):</label>
                   <span id="modal-pending-status" class="text-[11px] font-mono text-slate-400">Pending: ${formatCurrency(pendingAmt)}</span>
                 </div>
-                <input type="number" min="0" step="0.01" id="edit-bal-cc" value="${state.accounts.creditCard}" class="w-full bg-slate-900 border border-rose-500/40 rounded-lg p-2 text-white font-mono focus:border-rose-400 focus:outline-none">
+                <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="edit-bal-cc" value="${state.accounts.creditCard.toFixed(2)}" class="w-full bg-slate-900 border border-rose-500/40 rounded-lg p-2 text-white font-mono focus:border-rose-400 focus:outline-none">
+                <div id="preview-bal-cc" class="text-[11px] font-mono tabular-nums text-frost-300 min-h-[1rem]"></div>
 
                 ${pendingAmt > 0 ? `
-                  <div class="flex flex-wrap gap-2 pt-1">
+                  <div class="flex flex-wrap gap-2 pt-0.5">
                     <button type="button" id="btn-merge-pending" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-[11px] font-mono transition">
                       + Merge ${formatCurrency(pendingAmt)} Pending
                     </button>
@@ -2689,7 +2870,7 @@
                 ` : ''}
               </div>
 
-              <p class="text-[11px] text-slate-400 pt-1">
+              <p class="text-[11px] text-slate-400">
                 Live-synced quests (Debt Slayer, 3-Month Ward, 6-Month Citadel) update automatically when saved.
               </p>
             </div>
@@ -2699,16 +2880,36 @@
             <button type="submit" class="px-4 py-1.5 bg-frost-500 hover:bg-frost-400 text-slate-950 font-bold rounded-lg text-xs transition">Save Balances</button>
           `,
           () => {
-            const prevXP = calculateTotalXP();
-            const distVal = parseFloat(document.getElementById('edit-bal-dist')?.value || '');
-            const mmVal = parseFloat(document.getElementById('edit-bal-mm')?.value || '');
-            const savVal = parseFloat(document.getElementById('edit-bal-sav')?.value || '');
-            const ccVal = parseFloat(document.getElementById('edit-bal-cc')?.value || '');
+            const fields = [
+              { id: 'edit-bal-dist', key: 'distributions', label: 'Distributions' },
+              { id: 'edit-bal-hold', key: 'holdings', label: 'Holdings' },
+              { id: 'edit-bal-sav', key: 'savings', label: 'Savings' },
+              { id: 'edit-bal-mm', key: 'moneyMarket', label: 'Money Market' },
+              { id: 'edit-bal-cc', key: 'creditCard', label: 'SECU Credit Card' }
+            ];
 
-            state.accounts.distributions = isNaN(distVal) ? 0 : Math.max(0, round2(distVal));
-            state.accounts.moneyMarket = isNaN(mmVal) ? 0 : Math.max(0, round2(mmVal));
-            state.accounts.savings = isNaN(savVal) ? 0 : Math.max(0, round2(savVal));
-            state.accounts.creditCard = isNaN(ccVal) ? 0 : Math.max(0, round2(ccVal));
+            const parsed = {};
+            for (const f of fields) {
+              const raw = (document.getElementById(f.id)?.value || '').trim();
+              if (!raw) {
+                parsed[f.key] = 0;
+              } else {
+                const val = evaluateMathInput(raw);
+                if (val === null) {
+                  showToast(`Fix invalid math expression in ${f.label}.`, 'error');
+                  document.getElementById(f.id)?.focus();
+                  return;
+                }
+                parsed[f.key] = Math.max(0, round2(val));
+              }
+            }
+
+            const prevXP = calculateTotalXP();
+            state.accounts.distributions = parsed.distributions;
+            state.accounts.holdings = parsed.holdings;
+            state.accounts.savings = parsed.savings;
+            state.accounts.moneyMarket = parsed.moneyMarket;
+            state.accounts.creditCard = parsed.creditCard;
             state.accounts.pendingCreditCard = pendingAmt;
 
             syncLiveQuests();
@@ -2723,6 +2924,30 @@
           }
         );
 
+        const updateModalTotal = () => {
+          const totalEl = document.getElementById('modal-liquid-total');
+          if (!totalEl) return;
+          const readOrFallback = (id, fallback) => {
+            const raw = (document.getElementById(id)?.value || '').trim();
+            if (!raw) return 0;
+            const val = evaluateMathInput(raw);
+            return val === null ? fallback : Math.max(0, val);
+          };
+          const sum = round2(
+            readOrFallback('edit-bal-dist', state.accounts.distributions) +
+            readOrFallback('edit-bal-hold', state.accounts.holdings) +
+            readOrFallback('edit-bal-sav', state.accounts.savings) +
+            readOrFallback('edit-bal-mm', state.accounts.moneyMarket)
+          );
+          totalEl.textContent = formatCurrency(sum);
+        };
+
+        wireMathInput(document.getElementById('edit-bal-dist'), document.getElementById('preview-bal-dist'), { onUpdate: updateModalTotal });
+        wireMathInput(document.getElementById('edit-bal-hold'), document.getElementById('preview-bal-hold'), { onUpdate: updateModalTotal });
+        wireMathInput(document.getElementById('edit-bal-sav'), document.getElementById('preview-bal-sav'), { onUpdate: updateModalTotal });
+        wireMathInput(document.getElementById('edit-bal-mm'), document.getElementById('preview-bal-mm'), { onUpdate: updateModalTotal });
+        wireMathInput(document.getElementById('edit-bal-cc'), document.getElementById('preview-bal-cc'));
+
         const cancelBtn = document.getElementById('cancel-balance-edit');
         if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
 
@@ -2732,8 +2957,13 @@
           mergeBtn.addEventListener('click', () => {
             if (pendingAmt <= 0) return;
             const ccInput = document.getElementById('edit-bal-cc');
-            const currentCc = Math.max(0, parseFloat(ccInput ? ccInput.value : '') || 0);
-            if (ccInput) ccInput.value = round2(currentCc + pendingAmt).toFixed(2);
+            const parsedCc = evaluateMathInput(ccInput ? ccInput.value : '');
+            const currentCc = Math.max(0, parsedCc === null ? state.accounts.creditCard : parsedCc);
+            if (ccInput) {
+              ccInput.value = round2(currentCc + pendingAmt).toFixed(2);
+              const previewCc = document.getElementById('preview-bal-cc');
+              if (previewCc) previewCc.textContent = '';
+            }
             pendingAmt = 0;
             const statusLabel = document.getElementById('modal-pending-status');
             if (statusLabel) statusLabel.textContent = 'Pending: $0.00 (Merged)';
@@ -2768,17 +2998,19 @@
             <div class="space-y-3 text-xs">
               <p class="text-slate-300">
                 Current balance: <strong class="text-rose-400 font-mono tabular-nums">${formatCurrency(state.accounts.creditCard)}</strong>.
-                Apply a payment below to update your debt ledger and Quest 1 progress.
+                Apply a payment below (inline math supported) to update your debt ledger and Quest 1 progress.
               </p>
               <div>
                 <label for="debt-paydown-input" class="block text-slate-400 mb-1">Apply Payment ($):</label>
-                <input type="number" min="0.01" max="${Math.max(0.01, state.accounts.creditCard)}" step="0.01" id="debt-paydown-input" value="${state.accounts.creditCard}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-rose-400 focus:outline-none">
+                <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="debt-paydown-input" value="${state.accounts.creditCard.toFixed(2)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-rose-400 focus:outline-none">
+                <div id="preview-debt-paydown" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
               </div>
               <div>
                 <label for="debt-paydown-source" class="block text-slate-400 mb-1">Funding Account:</label>
                 <select id="debt-paydown-source" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200 focus:border-frost-400 focus:outline-none">
                   <option value="none">Debt balance only (already deducted externally)</option>
                   <option value="distributions">Deduct from SECU Distributions (${formatCurrency(state.accounts.distributions)})</option>
+                  <option value="holdings">Deduct from SECU Holdings (${formatCurrency(state.accounts.holdings)})</option>
                   <option value="moneyMarket">Deduct from SECU Money Market (${formatCurrency(state.accounts.moneyMarket)})</option>
                   <option value="savings">Deduct from SECU Savings (${formatCurrency(state.accounts.savings)})</option>
                 </select>
@@ -2792,8 +3024,8 @@
           () => {
             const inputEl = document.getElementById('debt-paydown-input');
             const sourceEl = document.getElementById('debt-paydown-source');
-            const rawVal = parseFloat(inputEl ? inputEl.value : '');
-            const payment = Math.min(state.accounts.creditCard, Math.max(0, isNaN(rawVal) ? 0 : round2(rawVal)));
+            const rawVal = evaluateMathInput(inputEl ? inputEl.value : '');
+            const payment = Math.min(state.accounts.creditCard, Math.max(0, rawVal === null ? 0 : round2(rawVal)));
 
             if (payment <= 0) {
               showToast('Enter a positive payment amount.', 'warn');
@@ -2804,6 +3036,8 @@
             const source = sourceEl ? sourceEl.value : 'none';
             if (source === 'distributions') {
               state.accounts.distributions = Math.max(0, round2(state.accounts.distributions - payment));
+            } else if (source === 'holdings') {
+              state.accounts.holdings = Math.max(0, round2(state.accounts.holdings - payment));
             } else if (source === 'moneyMarket') {
               state.accounts.moneyMarket = Math.max(0, round2(state.accounts.moneyMarket - payment));
             } else if (source === 'savings') {
@@ -2831,6 +3065,8 @@
             }
           }
         );
+
+        wireMathInput(document.getElementById('debt-paydown-input'), document.getElementById('preview-debt-paydown'));
 
         const cancelBtn = document.getElementById('cancel-debt-slay');
         if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
@@ -2898,11 +3134,13 @@
                 <div class="space-y-3 font-sans text-xs">
                   <div>
                     <label for="edit-q-target" class="block text-slate-400 mb-1">Target Amount ($):</label>
-                    <input type="number" min="1" step="0.01" id="edit-q-target" value="${quest.target}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                    <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="edit-q-target" value="${quest.target.toFixed(2)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                    <div id="preview-q-target" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
                   </div>
                   <div>
                     <label for="edit-q-current" class="block text-slate-400 mb-1">Current Funded ($):</label>
-                    <input type="number" min="0" step="0.01" id="edit-q-current" value="${quest.current}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                    <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="edit-q-current" value="${quest.current.toFixed(2)}" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                    <div id="preview-q-current" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
                   </div>
                   <div>
                     <label for="edit-q-due" class="block text-slate-400 mb-1">Target Due Date:</label>
@@ -2920,11 +3158,11 @@
                 const currentInput = document.getElementById('edit-q-current');
                 const dueInput = document.getElementById('edit-q-due');
 
-                const newTarget = parseFloat(targetInput ? targetInput.value : '');
-                const newCurrent = parseFloat(currentInput ? currentInput.value : '');
+                const newTarget = evaluateMathInput(targetInput ? targetInput.value : '');
+                const newCurrent = evaluateMathInput(currentInput ? currentInput.value : '');
 
-                quest.target = isNaN(newTarget) || newTarget <= 0 ? quest.target : round2(newTarget);
-                quest.current = isNaN(newCurrent) ? 0 : Math.max(0, round2(newCurrent));
+                quest.target = newTarget === null || newTarget <= 0 ? quest.target : round2(newTarget);
+                quest.current = newCurrent === null ? 0 : Math.max(0, round2(newCurrent));
                 if (dueInput && dueInput.value.trim()) quest.dueDate = dueInput.value.trim();
                 quest.completed = quest.current >= quest.target;
 
@@ -2939,6 +3177,9 @@
                 }
               }
             );
+
+            wireMathInput(document.getElementById('edit-q-target'), document.getElementById('preview-q-target'));
+            wireMathInput(document.getElementById('edit-q-current'), document.getElementById('preview-q-current'));
 
             const cancelBtn = document.getElementById('cancel-quest-edit');
             if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
@@ -3121,7 +3362,8 @@
                   <div class="grid grid-cols-2 gap-2.5">
                     <div>
                       <label for="custom-q-target" class="block text-slate-400 mb-1">Target Capital ($):</label>
-                      <input type="number" min="1" step="0.01" id="custom-q-target" placeholder="599.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                      <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="custom-q-target" placeholder="599.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono focus:border-frost-400 focus:outline-none">
+                      <div id="preview-custom-q-target" class="text-[11px] font-mono tabular-nums text-frost-300 mt-1 min-h-[1rem]"></div>
                     </div>
                     <div>
                       <label for="custom-q-date" class="block text-slate-400 mb-1">Target Due Date:</label>
@@ -3145,8 +3387,8 @@
                 const descInput = document.getElementById('custom-q-desc');
 
                 const title = (titleInput ? titleInput.value.trim() : '') || 'Custom Nomad Objective';
-                const parsedTarget = parseFloat(targetInput ? targetInput.value : '');
-                const target = !isNaN(parsedTarget) && parsedTarget > 0 ? round2(parsedTarget) : 500.00;
+                const parsedTarget = evaluateMathInput(targetInput ? targetInput.value : '');
+                const target = parsedTarget !== null && parsedTarget > 0 ? round2(parsedTarget) : 500.00;
                 const dueDate = (dateInput ? dateInput.value.trim() : '') || '2027';
                 const description = (descInput ? descInput.value.trim() : '') || 'Autonomous financial objective established by the Nomad operator.';
 
@@ -3172,6 +3414,8 @@
                 showToast(`Inscribed quest: ${title}`, 'success');
               }
             );
+
+            wireMathInput(document.getElementById('custom-q-target'), document.getElementById('preview-custom-q-target'));
 
             const cancelBtn = document.getElementById('cancel-custom-quest');
             if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
